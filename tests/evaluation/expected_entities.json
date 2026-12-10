@@ -1,0 +1,33 @@
+{
+  "required_subset": [
+    {
+      "type": "Service",
+      "id": "Report Service"
+    },
+    {
+      "type": "Service",
+      "id": "API Gateway"
+    },
+    {
+      "type": "Service",
+      "id": "RabbitMQ"
+    },
+    {
+      "type": "Service",
+      "id": "PostgreSQL"
+    },
+    {
+      "type": "Decision",
+      "id": "ADR-017"
+    },
+    {
+      "type": "Decision",
+      "id": "ADR-018"
+    },
+    {
+      "type": "Decision",
+      "id": "ADR-019"
+    }
+  ],
+  "note": "Названия типов и идентификаторы предварительные; Document и Chunk проверяются по manifest и происхождению."
+}

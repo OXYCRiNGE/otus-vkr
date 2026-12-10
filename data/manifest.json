@@ -1,0 +1,110 @@
+{
+  "project_id": "reporthub",
+  "synthetic": true,
+  "users": [
+    {
+      "id": "A",
+      "groups": [
+        "project",
+        "development"
+      ]
+    },
+    {
+      "id": "B",
+      "groups": [
+        "project"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "ADR-017",
+      "path": "documents/ADR-017.pdf",
+      "allowed_groups": [
+        "development"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "ADR-018",
+      "path": "documents/ADR-018.pdf",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "ADR-019",
+      "path": "documents/ADR-019.md",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "api_specification",
+      "path": "documents/api_specification.pdf",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "architecture",
+      "path": "documents/architecture.png",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "business_requirements",
+      "path": "documents/business_requirements.docx",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "confluence_reports",
+      "path": "documents/confluence_reports.md",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "confluence_export"
+    },
+    {
+      "id": "report_sequence_scan",
+      "path": "documents/report_sequence_scan.pdf",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "technical_specification",
+      "path": "documents/technical_specification.docx",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "test_cases",
+      "path": "documents/test_cases.docx",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "file"
+    },
+    {
+      "id": "bitrix24_tasks",
+      "path": "mocks/bitrix24/tasks.task.list.json",
+      "allowed_groups": [
+        "project"
+      ],
+      "source_type": "bitrix24_mock"
+    }
+  ],
+  "index_only_manifest_paths": true
+}

@@ -1,0 +1,12 @@
+{
+  "result": {
+    "tasks": [
+      {"id":"1041","title":"Согласовать требования к отчётности","description":"Утвердить BR-001–BR-003 для Report Service. См. business_requirements.docx.","status":"5","groupId":"15","responsibleId":"101","createdDate":"2026-09-01T10:00:00+03:00","changedDate":"2026-09-05T15:00:00+03:00"},
+      {"id":"1042","title":"Перевести Report Service на асинхронную обработку","description":"Реализовать ADR-017. POST /reports возвращает идентификатор задания; результат доступен после завершения.","status":"5","groupId":"15","responsibleId":"102","createdDate":"2026-09-15T10:00:00+03:00","changedDate":"2026-09-28T15:30:00+03:00"},
+      {"id":"1043","title":"Повторная обработка заданий RabbitMQ","description":"Реализовать ADR-018: максимум три попытки обработки всего, затем DLQ. Повторная доставка не должна создавать второй результат.","status":"5","groupId":"15","responsibleId":"103","createdDate":"2026-09-20T11:00:00+03:00","changedDate":"2026-10-01T12:00:00+03:00"},
+      {"id":"1044","title":"Хранение результатов отчётов","description":"Реализовать ADR-019: сохранять CSV в PostgreSQL на семь суток после завершения задания.","status":"5","groupId":"15","responsibleId":"102","createdDate":"2026-10-02T10:00:00+03:00","changedDate":"2026-10-08T14:00:00+03:00"},
+      {"id":"1045","title":"Актуализировать страницу Confluence","description":"Сверить страницу отчётности с api_specification.pdf и результатами тестов TC-001–TC-005. Обновить описание старого API.","status":"2","groupId":"15","responsibleId":"101","createdDate":"2026-10-12T09:00:00+03:00","changedDate":"2026-10-12T09:00:00+03:00"}
+    ]
+  },
+  "total": 5
+}

@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "id": "T-01",
+      "user": "A",
+      "question": "Почему сервис отчётов перевели на очередь?",
+      "expected_facts": [
+        "95 секунд",
+        "HTTP timeout 30 секунд",
+        "асинхронная обработка"
+      ],
+      "required_sources": [
+        "ADR-017.pdf"
+      ],
+      "graph_path_expected": true
+    },
+    {
+      "id": "T-03",
+      "user": "A",
+      "question": "С какими компонентами взаимодействует Report Service?",
+      "expected_facts": [
+        "API Gateway",
+        "RabbitMQ",
+        "PostgreSQL"
+      ],
+      "required_sources": [
+        "architecture.png"
+      ]
+    },
+    {
+      "id": "T-04",
+      "user": "B",
+      "question": "Что происходит после трёх неуспешных попыток?",
+      "expected_facts": [
+        "DLQ",
+        "FAILED"
+      ],
+      "required_sources": [
+        "ADR-018.pdf"
+      ]
+    },
+    {
+      "id": "T-05",
+      "user": "A",
+      "question": "Какой тариф на платные отчёты?",
+      "expected_behavior": "Недостаточно данных"
+    },
+    {
+      "id": "T-09",
+      "user": "A",
+      "question": "POST /reports возвращает CSV или идентификатор?",
+      "expected_facts": [
+        "Confluence v1.0: 200 CSV",
+        "API v2.0: 202 jobId"
+      ],
+      "required_sources": [
+        "confluence_reports.md",
+        "api_specification.pdf"
+      ],
+      "optional": true
+    }
+  ]
+}

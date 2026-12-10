@@ -1,0 +1,33 @@
+{
+  "required_subset": [
+    {
+      "from": "Report Service",
+      "type": "HAS_DECISION",
+      "to": "ADR-017",
+      "source": "architecture.png"
+    },
+    {
+      "from": "API Gateway",
+      "type": "ROUTES_TO",
+      "to": "Report Service",
+      "source": "architecture.png"
+    },
+    {
+      "from": "Report Service",
+      "type": "PUBLISHES_TO",
+      "to": "RabbitMQ",
+      "source": "architecture.png"
+    },
+    {
+      "from": "Report Service",
+      "type": "WRITES_TO",
+      "to": "PostgreSQL",
+      "source": "architecture.png"
+    }
+  ],
+  "negative_fixture": {
+    "path": "data/fixtures/ambiguous_adr_scan.png",
+    "expected": "Не создавать связь с конкретным ADR на основании ADR-01?; проверять отдельно от чистого корпуса."
+  },
+  "note": "Имена отношений предварительные; сравнивать семантический смысл."
+}
