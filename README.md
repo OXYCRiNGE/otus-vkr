@@ -111,3 +111,7 @@ docker compose up -d --build --no-deps backend
 # Из корня проекта
 $env:PYTHONPATH="backend"; python -m pytest tests/test_authorization.py -q
 ```
+
+## Neo4j schema (14.1)
+
+See [graph storage contract](docs/graph-storage.md) for initialization and the live smoke test. Run after the PostgreSQL registry and OIDC/RBAC checks. No ingestion or graph API is enabled yet.
