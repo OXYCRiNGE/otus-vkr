@@ -29,4 +29,25 @@ Uses the already-configured container secret without printing it. No Docker rebu
 Get-Content -Raw ../tests/neo4j_smoke.py | docker compose exec -T backend python -
 ```
 
-Expected: 10 constraints, 7 explicit range indexes (plus constraint-backed and lookup indexes), independent evidence verification, Neo4j schema smoke test PASSED. Test fixtures use an isolated random project and are rolled back, with defensive cleanup scoped only to that project if a uniqueness constraint is broken. This tests schema and parallel edge storage, not production ACL or graph traversal. Run only in local development. Live execution pending user's Docker environment.
+Expected: 10 constraints, 7 explicit range indexes (plus constraint-backed and lookup indexes), independent evidence verification, Neo4j schema smoke test PASSED. Test fixtures use an isolated random project and are rolled back, with defensive cleanup scoped only to that project if a uniqueness constraint is broken. This tests schema and parallel edge storage, not production ACL or graph traversal. Run only in local development. Initial schema smoke test confirmed successful by the user.
+
+
+## Increment 14.2–14.3: models and repository
+
+graph_models.py validates the four node labels and allowed fact shapes. HAS_CHUNK is generated from registered chunks, semantic facts generate identity evidence for both endpoints. Deterministic UUIDv5 chunk IDs include project/document/version/ordinal; evidence IDs include the source chunk and typed directed fact. The inputs are trusted, already validated ingestion outputs; semantic correctness and alias resolution are not implemented here.
+
+GraphRepository.stage_version and purge_version are internal privileged methods. The future lifecycle service must authorize the operation, serialize per-document writes, verify the pending/retired version and clean a failed attempt before changing its batch. Repeating the same immutable batch is idempotent; replacing it with a different batch is not a supported retry. No publication or ingestion API yet. Shared entity nodes retain only canonical identity; orphan nodes remain invisible.
+
+lookup_entity, neighbors and get_chunk obtain fresh AccessScope via AuthorizationService before querying, match exact document/version/acl_revision plus derived roles, and recheck scope after reading. Every returned relationship is supported by a matching authorized chunk, and both endpoints must be visible. Entity identity requires an allowed MENTIONS/REFERENCES/EXPLAINS edge. No raw Cypher, unrestricted path query or response caching. Stale ACL revisions fail closed until synchronized. One hop only; bounded multi-hop traversal, final context checks and lifecycle orchestration remain to be implemented.
+
+### Local verification (PowerShell)
+
+From repository root: git pull origin main, cd infra.
+
+```powershell
+docker compose up -d --build --no-deps backend
+Get-Content -Raw ../tests/test_graph_models.py | docker compose exec -T backend python -
+Get-Content -Raw ../tests/graph_repository_smoke.py | docker compose exec -T backend python -
+```
+
+The smoke test uses a unique fixture project in real Neo4j and a synthetic registry scope (not real PostgreSQL). It checks idempotence, hidden edges between visible nodes, hidden-only identity, direct chunk access, stale ACL revision and source-specific deletion. Fixture nodes are cleaned up. No changes to schema, passwords or volumes. Run only in development. Tests authored, not executed in the assistant environment.
