@@ -1,4 +1,4 @@
-# Initial bootstrap only. Lock exact transitive versions after integration testing.
+# Bootstrap and OIDC authentication. Lock exact transitive versions after integration testing.
 fastapi>=0.115,<1
 uvicorn>=0.34,<1
 pydantic>=2.10,<3
@@ -6,3 +6,4 @@ pydantic-settings>=2.7,<3
 httpx>=0.28,<1
 psycopg[binary]>=3.2,<4
 neo4j>=5.26,<6
+PyJWT[crypto]>=2.12.1,<3

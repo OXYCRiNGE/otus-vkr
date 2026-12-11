@@ -15,6 +15,9 @@ Keycloak — внутренний IAM-компонент платформы. Rea
 
 Keycloak использует отдельный PostgreSQL-контейнер с собственным томом, credentials и приватной сетью. Это небольшое отклонение от предложения одной инстанции PostgreSQL, выбранное для изоляции и отсутствия миграции bootstrap-тома. Для целевого контура — TLS, штатный режим запуска, reverse proxy, защищённая админ-панель, Vault; start-dev и HTTP только локально. Образы и зависимости должны быть заранее доставлены для air-gapped эксплуатации. LDAP/MFA/кластеризация не входят в MVP.
 
+### Backend component boundaries
+Authentication Adapter (Python / OIDC JWT library) validates Keycloak access tokens and returns a verified (issuer, subject). Authorization Service (Python) receives the verified identity, resolves current project roles and ACL in PostgreSQL, and enforces access to active evidence versions and operations. API controllers call both before protected operations; retrieval and context modules recheck authorization, not token issuance. Neither module stores passwords or issues tokens. Tokens are excluded from Agent State and model context. This is a logical component split inside one FastAPI container, not additional microservices. The library and introspection policy remain implementation choices.
+
 ## Consequences
 Плюсы: меньше собственного кода управления идентичностью; стандартный OIDC, отделение IAM от предметной авторизации. Минусы: два дополнительных контейнера, отдельный том, настройка issuer/JWKS, интеграционные тесты. Аутентификация не заменяет ACL графа.
 

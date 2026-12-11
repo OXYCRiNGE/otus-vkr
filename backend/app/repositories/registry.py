@@ -1,0 +1,70 @@
+"""Read-only access to the authoritative PostgreSQL registry."""
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+from app.security.access_scope import AccessScope, AuthorizedVersion
+
+if TYPE_CHECKING:
+    from app.config import Settings
+    from app.security.identity import AuthenticatedIdentity
+
+
+class RegistryUnavailable(Exception):
+    """Registry could not establish the current access scope."""
+
+
+# One statement gives a consistent snapshot of membership, roles and active ACL.
+# A member without roles is denied; a member with roles but no documents is valid.
+SCOPE_SQL = """
+WITH membership AS (
+    SELECT u.user_id, pm.project_id,
+           array_agg(pr.role_id ORDER BY pr.role_id) AS roles
+    FROM users u
+    JOIN project_members pm ON pm.user_id = u.user_id
+    JOIN project_member_roles pr
+      ON pr.project_id = pm.project_id AND pr.user_id = pm.user_id
+    WHERE u.issuer = %s AND u.subject = %s AND pm.project_id = %s
+      AND u.is_active
+    GROUP BY u.user_id, pm.project_id
+)
+SELECT m.user_id, m.project_id, m.roles,
+       v.document_id, v.version, v.acl_revision
+FROM membership m
+LEFT JOIN authorized_document_versions v
+  ON v.user_id = m.user_id AND v.project_id = m.project_id
+ORDER BY v.document_id, v.version
+"""
+
+
+class RegistryRepository:
+    def __init__(self, settings: 'Settings', connect: Callable | None = None):
+        self.settings = settings
+        self._connect = connect
+
+    def _connection(self):
+        if self._connect is None:
+            from psycopg import connect
+        else:
+            connect = self._connect
+        s = self.settings
+        return connect(host=s.postgres_host, port=s.postgres_port,
+                       dbname=s.postgres_db, user=s.postgres_user,
+                       password=s.postgres_password.get_secret_value(),
+                       connect_timeout=s.dependency_timeout,
+                       options=f'-c statement_timeout={s.dependency_timeout * 1000} -c default_transaction_read_only=on')
+
+    def read_scope(self, identity: 'AuthenticatedIdentity', project_id: str) -> AccessScope | None:
+        try:
+            with self._connection() as conn:
+                rows = conn.execute(SCOPE_SQL, (identity.issuer, identity.subject, project_id)).fetchall()
+            if not rows:
+                return None
+            user_id, resolved_project, roles = rows[0][:3]
+            if resolved_project != project_id or not roles:
+                return None
+            docs = tuple(AuthorizedVersion(row[3], row[4], row[5])
+                         for row in rows if row[3] is not None)
+            return AccessScope(user_id, resolved_project, tuple(roles), docs)
+        except Exception as exc:
+            # Never fall back to stale roles, or expose database error details.
+            raise RegistryUnavailable() from exc

@@ -26,7 +26,7 @@
         <mxCell id="9" value="&lt;b&gt;roles&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK role_id&lt;br&gt;name (unique)" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
           <mxGeometry x="50" y="385" width="210" height="88" as="geometry" />
         </mxCell>
-        <mxCell id="10" value="&lt;b&gt;user_roles&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK/FK user_id&lt;br&gt;PK/FK role_id" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
+        <mxCell id="10" value="&lt;b&gt;project_member_roles&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK/FK project_id, user_id&lt;br&gt;PK/FK role_id" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
           <mxGeometry x="310" y="245" width="210" height="88" as="geometry" />
         </mxCell>
         <mxCell id="11" value="&lt;b&gt;projects&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK project_id&lt;br&gt;name" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
@@ -35,8 +35,8 @@
         <mxCell id="12" value="&lt;b&gt;project_members&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK/FK project_id&lt;br&gt;PK/FK user_id" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
           <mxGeometry x="310" y="605" width="210" height="88" as="geometry" />
         </mxCell>
-        <mxCell id="13" value="&lt;b&gt;documents&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK document_id&lt;br&gt;FK project_id&lt;br&gt;source_type, external_id&lt;br&gt;active_version (nullable)&lt;br&gt;acl_revision, lifecycle_status" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
-          <mxGeometry x="590" y="170" width="240" height="157" as="geometry" />
+        <mxCell id="13" value="&lt;b&gt;documents&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK document_id&lt;br&gt;FK project_id&lt;br&gt;source_type, source_instance&lt;br&gt;external_id, filename&lt;br&gt;active_version, pending_version&lt;br&gt;acl_revision, lifecycle_status" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="170" width="240" height="185" as="geometry" />
         </mxCell>
         <mxCell id="14" value="&lt;b&gt;document_versions&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #315B89;margin:6px 0&quot;&gt;PK/FK document_id&lt;br&gt;PK version&lt;br&gt;content_hash, pipeline_version&lt;br&gt;file_ref, indexing_status&lt;br&gt;created_at" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
           <mxGeometry x="590" y="460" width="240" height="157" as="geometry" />
@@ -65,7 +65,7 @@
         <mxCell id="22" value="&lt;b&gt;Vector point&lt;/b&gt;&lt;hr style=&quot;border:0;border-top:1px solid #745093;margin:6px 0&quot;&gt;id: UUID / uint64&lt;br&gt;vector: embedding&lt;br&gt;payload: chunk_id, document_id&lt;br&gt;version, project_id, allowed_roles" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#F2EAF8;strokeColor=#745093;fontColor=#18324D;fontSize=13;align=left;verticalAlign=top;spacing=9;" vertex="1" parent="1">
           <mxGeometry x="1300" y="775" width="340" height="134" as="geometry" />
         </mxCell>
-        <mxCell id="23" value="1 : N" edge="1" parent="1" source="8" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="23" value="1 : N (membership FK)" edge="1" parent="1" source="12" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="24" value="1 : N" edge="1" parent="1" source="9" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
@@ -119,7 +119,7 @@
         <mxCell id="40" value="chunk_id" edge="1" parent="1" source="19" target="22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="41" value="Ограничения: unique(project_id, source_type, external_id) при наличии external_id; active_version указывает только на готовую версию. Права и роли читаются из актуального реестра." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#18324D;" vertex="1" parent="1">
+        <mxCell id="41" value="Ограничения: unique(project_id, source_type, source_instance, external_id) при наличии external_id; active_version указывает только на готовую версию. Права и роли читаются из актуального реестра. Роли назначаются на членство в проекте; сообщения отложены. Active FK дополнительно проверяет READY." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#18324D;" vertex="1" parent="1">
           <mxGeometry x="35" y="1010" width="1730" height="65" as="geometry" />
         </mxCell>
       </root>

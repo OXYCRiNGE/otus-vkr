@@ -1,84 +1,93 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="26.0.0" type="device">
   <diagram id="C4_L1_Context" name="C4_L1_Context">
-    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2417" pageHeight="581" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="819" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="heading" value="C4 L1 — System Context | DevKnowledge AI" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
-          <mxGeometry x="45" y="20" width="2327.0" height="38" as="geometry" />
+          <mxGeometry x="45" y="20" width="1360.0" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Контекст системы: ручной импорт MVP и целевые API-интеграции (пунктир)." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
-          <mxGeometry x="45" y="61" width="2327.0" height="35" as="geometry" />
+        <mxCell id="subtitle" value="Контекст системы: ручной импорт MVP и целевые интеграции (пунктир)." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="45" y="61" width="1360.0" height="35" as="geometry" />
         </mxCell>
         <mxCell id="employee" value="&lt;b&gt;Участник проекта&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Person]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Разработчик, аналитик, архитектор: задаёт вопросы и проверяет источники.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="55.0" y="115.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="55.0" y="616.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="curator" value="&lt;b&gt;Ответственный за знания&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Person]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Загружает документы, управляет актуальностью и ACL.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1617.0" y="203.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="55.0" y="212.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="operator" value="&lt;b&gt;DevOps / ИБ&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Person]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Эксплуатация, наблюдаемость и аудит безопасности.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="55.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="55.0" y="441.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="platform" value="&lt;b&gt;DevKnowledge AI&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Software System]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Защищённый GraphRAG: поиск корпоративных знаний, ответы и ссылки на разрешённые источники; внутренний IAM Keycloak.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="587.0" y="203.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="platform" value="&lt;b&gt;DevKnowledge AI&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Software System]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Защищённый поиск корпоративных знаний, ответы с проверяемыми источниками и разграничение доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="587.0" y="450.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="bitrix" value="&lt;b&gt;Битрикс24&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Software System]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Корпоративные задачи и требования. В MVP — учебный JSON-экспорт.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eeeeee;strokeColor=#777777;fontColor=#333333;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1087.0" y="203.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1135.0" y="379.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="confluence" value="&lt;b&gt;Confluence&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Software System]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Документация продукта. В MVP — экспорт Markdown.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eeeeee;strokeColor=#777777;fontColor=#333333;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1087.0" y="378.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1135.0" y="115.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="corporateFiles" value="&lt;b&gt;Файловое хранилище организации&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Software System]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Исходные PDF, DOCX, PNG и Markdown.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eeeeee;strokeColor=#777777;fontColor=#333333;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2102.0" y="203.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="587.0" y="159.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="e0" value="Задаёт вопросы, получает ответы и&lt;br&gt;ссылки&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="employee" target="platform">
+        <mxCell id="e0" value="Задаёт вопросы, получает ответы и&lt;br&gt;ссылки" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="employee" target="platform">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-46.9" y="-39.3" as="offset" />
+            <mxPoint x="-47.4" y="-25.2" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e1" value="Загружает документы, управляет ACL&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="platform">
+        <mxCell id="e1" value="Загружает документы и управляет&lt;br&gt;доступом" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="platform">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1577.0" y="223.0" />
-              <mxPoint x="1347.0" y="179.0" />
-              <mxPoint x="1087.0" y="179.0" />
+              <mxPoint x="355.0" y="413.0" />
             </Array>
-            <mxPoint x="-130.0" y="-11.0" as="offset" />
+            <mxPoint x="96.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" value="Получает исходные файлы" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="corporateFiles">
+        <mxCell id="e2" value="Получает экспорт задач для ручного&lt;br&gt;импорта" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="bitrix">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-36.8" y="-5.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="587.0" y="332.0" />
+              <mxPoint x="1095.0" y="384.0" />
+            </Array>
+            <mxPoint x="-378.0" y="-63.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" value="Эксплуатация и аудит&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Защищённый доступ]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="operator" target="platform">
+        <mxCell id="e3" value="Получает экспорт документации" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="confluence">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-46.9" y="-17.8" as="offset" />
+            <Array as="points">
+              <mxPoint x="587.0" y="135.0" />
+              <mxPoint x="847.0" y="135.0" />
+            </Array>
+            <mxPoint x="-130.0" y="-5.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" value="Целевой API-импорт; не в MVP&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="platform" target="bitrix">
+        <mxCell id="e4" value="Получает исходные файлы" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="curator" target="corporateFiles">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-40.1" y="-11.0" as="offset" />
+            <mxPoint x="-46.9" y="-9.3" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" value="Целевой API-импорт; не в MVP&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="platform" target="confluence">
+        <mxCell id="e5" value="Эксплуатирует систему и проводит&lt;br&gt;аудит" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="operator" target="platform">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-40.5" y="-50.7" as="offset" />
+            <mxPoint x="-46.9" y="-13.3" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="Передаёт JSON-экспорт для ручного&lt;br&gt;импорта&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[JSON]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="bitrix" target="curator">
+        <mxCell id="e6" value="Целевой автоматизированный импорт;&lt;br&gt;не в MVP" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="platform" target="bitrix">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-46.6" y="-16.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1095.0" y="495.0" />
+            </Array>
+            <mxPoint x="-104.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e7" value="Передаёт экспорт документации&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Markdown]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="confluence" target="curator">
+        <mxCell id="e7" value="Целевой автоматизированный импорт;&lt;br&gt;не в MVP" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="platform" target="confluence">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-47.1" y="-25.9" as="offset" />
+            <mxPoint x="-65.6" y="-29.2" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="footer" value="DevKnowledge AI  ·  источник: workspace.dsl  ·  проектная архитектура" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontColor=#64748b;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="45" y="516.0" width="2307.0" height="30" as="geometry" />
+          <mxGeometry x="45" y="754.0" width="1340.0" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -91,7 +100,7 @@
         <mxCell id="heading" value="C4 L2 — Container | DevKnowledge AI" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
           <mxGeometry x="45" y="20" width="2456.0" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Контейнеры MVP; физическое размещение и конкретные технологии serving уточняются на Deployment." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="Проектные контейнеры MVP и целевой gateway; локальный bootstrap обращается к API и IAM напрямую. Развёртывание — отдельно." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
           <mxGeometry x="45" y="61" width="2456.0" height="35" as="geometry" />
         </mxCell>
         <mxCell id="cluster_platform" value="DevKnowledge AI — закрытый контур" style="rounded=1;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#94a3b8;dashed=1;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;fontSize=15;fontStyle=1;fontColor=#475569;connectable=0;" vertex="1" parent="1">
@@ -121,10 +130,10 @@
         <mxCell id="operator" value="&lt;b&gt;DevOps / ИБ&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Person]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Эксплуатация, наблюдаемость и аудит безопасности.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="55.0" y="1833.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy (выбор продукта открыт)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="595.0" y="231.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="frontend" value="&lt;b&gt;Web UI&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Web frontend]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Вопросы, ссылки на источники, управление документами.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="frontend" value="&lt;b&gt;Web UI&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Web frontend (выбор технологии открыт)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Вопросы, ссылки на источники, управление документами.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="1119.0" y="216.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="keycloak" value="&lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Keycloak]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Внутренний IdP: OIDC, вход, токены, учётные записи и сессии.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
@@ -179,7 +188,7 @@
             <mxPoint x="-55.2" y="-39.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" value="Управляет IAM через защищённую&lt;br&gt;панель&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="operator" target="keycloak">
+        <mxCell id="e2" value="Управляет IAM через защищённую&lt;br&gt;панель&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTP(S)]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="operator" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1079.0" y="1888.0" />
@@ -212,7 +221,7 @@
             <mxPoint x="-92.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="keycloak">
+        <mxCell id="e6" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="gateway" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1099.0" y="400.0" />
@@ -234,7 +243,7 @@
             <mxPoint x="92.0" y="-15.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="Вход через Authorization Code +&lt;br&gt;PKCE&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="frontend" target="keycloak">
+        <mxCell id="e9" value="Инициирует вход через браузер&lt;br&gt;(Authorization Code + PKCE)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC / HTTP(S)]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="frontend" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-50.2" y="-16.5" as="offset" />
           </mxGeometry>
@@ -244,7 +253,7 @@
             <mxPoint x="-43.3" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" value="Получает JWKS по доверенному&lt;br&gt;внутреннему адресу&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS / local HTTP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="backend" target="keycloak">
+        <mxCell id="e11" value="Получает JWKS по доверенному&lt;br&gt;внутреннему адресу&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC / HTTP(S)]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="backend" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1419.0" y="560.0" />
@@ -338,631 +347,735 @@
     </mxGraphModel>
   </diagram>
   <diagram id="C4_L3_Agent" name="C4_L3_Agent">
-    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4022" pageHeight="1526" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="4055" pageHeight="1475" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="heading" value="C4 L3 — Agent and Retrieval" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
-          <mxGeometry x="45" y="20" width="3932.0" height="38" as="geometry" />
+          <mxGeometry x="45" y="20" width="3965.0" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Backend: агент, retrieval, авторизация и безопасный контекст." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
-          <mxGeometry x="45" y="61" width="3932.0" height="35" as="geometry" />
+        <mxCell id="subtitle" value="Backend: аутентификация по токену, предметная авторизация, агент, retrieval и контекст." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="45" y="61" width="3965.0" height="35" as="geometry" />
         </mxCell>
         <mxCell id="cluster_g0" value="Backend" style="rounded=1;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#94a3b8;dashed=1;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;fontSize=15;fontStyle=1;fontColor=#475569;connectable=0;" vertex="1" parent="1">
-          <mxGeometry x="472.0" y="484.0" width="2965.0" height="850.0" as="geometry" />
+          <mxGeometry x="472.0" y="148.0" width="2998.0" height="883.0" as="geometry" />
         </mxCell>
-        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="55.0" y="1285.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy (выбор продукта открыт)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="1006.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="keycloak" value="&lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Keycloak]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Внутренний IdP: OIDC, вход, токены, учётные записи и сессии.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3707.0" y="1323.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1542.0" y="1058.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="registry" value="&lt;b&gt;Document Registry&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · PostgreSQL]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Реестр идентификаторов issuer/sub, проектных ролей, ACL, активных версий и сессий.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3707.0" y="174.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3740.0" y="1172.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="graph" value="&lt;b&gt;Knowledge Graph&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Neo4j]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Сущности, отношения, тексты чанков и provenance.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3157.0" y="336.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3190.0" y="1051.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="vectors" value="&lt;b&gt;Vector Index&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Qdrant]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Эмбеддинги, chunk_id, версии и фильтры ACL.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3157.0" y="161.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3190.0" y="1226.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="llm" value="&lt;b&gt;LLM / VLM Serving&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Self-hosted OpenAI-compatible API]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Генерация, извлечение знаний, анализ изображений; без доступа к БД.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3707.0" y="798.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3740.0" y="465.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="embeddings" value="&lt;b&gt;Embedding Serving&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Self-hosted]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Векторизация запросов и фрагментов.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3707.0" y="973.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3740.0" y="115.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="reranker" value="&lt;b&gt;Reranker Serving&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Self-hosted]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Ранжирование только разрешённых фрагментов.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3707.0" y="1148.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3740.0" y="290.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="collector" value="&lt;b&gt;Telemetry Collector&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · OpenTelemetry Collector]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Принимает и маршрутизирует безопасную телеметрию.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2618.0" y="336.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2651.0" y="1058.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="api" value="&lt;b&gt;API Controllers&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · FastAPI]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;REST API: вопросы, загрузка, просмотр, изменение ACL; формирует доверенный контекст.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="492.0" y="1081.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="api" value="&lt;b&gt;API Controllers&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · FastAPI]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;REST API: принимает запросы; через IAM-адаптер и сервис прав формирует доверенный контекст для разрешённых операций.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="492.0" y="771.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="auth" value="&lt;b&gt;Authorization Service&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверка JWT, issuer/audience/JWKS; актуальные проектные роли, активные версии и ACL; default deny.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3157.0" y="824.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="authentication" value="&lt;b&gt;Authentication Adapter&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python / OIDC JWT library (план)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверяет access token Keycloak: подпись, issuer, audience, expiry и тип; возвращает проверенную identity. Не хранит пароли и не выдаёт токены.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1029.0" y="883.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;Authorization Service&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;По проверенной identity определяет актуальные проектные роли, разрешённые источники, версии и операции; default deny. Не валидирует JWT.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="3190.0" y="730.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="agent" value="&lt;b&gt;Agent Runtime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · LangGraph]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;LangGraph State, маршрутизация, лимиты, условные переходы и завершение.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1003.0" y="976.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1029.0" y="479.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="planner" value="&lt;b&gt;Query Planner / Context Assessor&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python / LLM]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Типизированные цели поиска, оценка достаточности, выбор разрешённого действия.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1509.0" y="1088.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1542.0" y="240.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="tools" value="&lt;b&gt;Tool Dispatcher&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python / Pydantic]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Валидирует аргументы; вызывает только read-only инструменты из allowlist.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1509.0" y="748.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1542.0" y="591.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="retrieval" value="&lt;b&gt;Knowledge Retrieval&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Векторный и точный поиск, Bounded BFS с проверкой каждого hop, объединение чанков.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2618.0" y="702.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2651.0" y="659.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="context" value="&lt;b&gt;Context Builder&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Повторная авторизация, reranking, бюджет токенов, проверяемые ссылки.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2109.0" y="881.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2142.0" y="379.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="guard" value="&lt;b&gt;Guardrails&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Входная и выходная проверка, проверка источников; блокировка небезопасного ответа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1809.0" y="1025.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="guard" value="&lt;b&gt;Guardrails&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверяет вход, выход и ссылки на источники; блокирует обнаруженные нарушения.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1842.0" y="485.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="memory" value="&lt;b&gt;Session Repository&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Изолированные сессии и метаданные; без автоматического повторного использования закрытых ответов.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2618.0" y="527.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2651.0" y="883.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="models" value="&lt;b&gt;Model Clients&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Внутренние API генерации, VLM, embedding и reranker; таймауты.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="3157.0" y="999.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="3190.0" y="290.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="telemetry" value="&lt;b&gt;Telemetry Adapter&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · OpenTelemetry SDK]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Метрики, трассировка узлов и инструментов без закрытого текста.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2109.0" y="590.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2142.0" y="730.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="e0" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="keycloak">
+        <mxCell id="e0" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="gateway" target="keycloak">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="621.0" y="1387.0" />
-              <mxPoint x="3288.0" y="1387.0" />
-            </Array>
-            <mxPoint x="1318.0" y="-16.5" as="offset" />
+            <mxPoint x="-359.3" y="-32.7" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e1" value="Передаёт запросы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="api">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-27.6" y="-16.1" as="offset" />
+            <mxPoint x="-32.6" y="-13.9" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" value="Проверяет access token и&lt;br&gt;определяет доступ" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="auth">
+        <mxCell id="e2" value="Проверяет access token и получает&lt;br&gt;подтверждённую identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="authentication">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1509.0" y="1239.0" />
-              <mxPoint x="1769.0" y="1239.0" />
-              <mxPoint x="2069.0" y="1198.0" />
-              <mxPoint x="3117.0" y="1001.0" />
+              <mxPoint x="792.0" y="880.0" />
             </Array>
-            <mxPoint x="-130.0" y="-11.0" as="offset" />
+            <mxPoint x="98.5" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" value="Запускает запрос с доверенным&lt;br&gt;контекстом" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="agent">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-42.3" y="-17.8" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e4" value="Управляет сессией" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="memory">
+        <mxCell id="e3" value="Проверяет проектные права по&lt;br&gt;подтверждённой identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="auth">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1132.0" y="538.0" />
-              <mxPoint x="2240.0" y="538.0" />
+              <mxPoint x="792.0" y="827.0" />
+              <mxPoint x="989.0" y="827.0" />
+              <mxPoint x="1289.0" y="839.0" />
+              <mxPoint x="2142.0" y="881.0" />
+              <mxPoint x="2402.0" y="881.0" />
             </Array>
-            <mxPoint x="507.0" y="-5.5" as="offset" />
+            <mxPoint x="683.0" y="11.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" value="Получает JWKS; проверяет&lt;br&gt;актуальность сессии согласно&lt;br&gt;политике&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="keycloak">
+        <mxCell id="e4" value="Запускает запрос с доверенным&lt;br&gt;контекстом&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="agent">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-55.1" y="-37.4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Управляет сессией&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="memory">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="3457.0" y="968.0" />
-              <mxPoint x="3667.0" y="1013.0" />
-              <mxPoint x="3707.0" y="1299.0" />
-            </Array>
-            <mxPoint x="-105.0" y="-67.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e6" value="Читает актуальные ACL, роли и&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="registry">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-108.3" y="-2.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e7" value="Планирует запрос и оценивает&lt;br&gt;контекст" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="planner">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1303.0" y="1120.0" />
-            </Array>
-            <mxPoint x="83.0" y="-11.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e8" value="Выполняет начальный и&lt;br&gt;дополнительный поиск" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="tools">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1303.0" y="933.0" />
-            </Array>
-            <mxPoint x="83.0" y="-67.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e9" value="Получает разрешённый контекст и&lt;br&gt;ссылки" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="context">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1809.0" y="950.0" />
-            </Array>
-            <mxPoint x="-170.0" y="-5.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e10" value="Валидирует вход и выход" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="guard">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1769.0" y="1064.0" />
-            </Array>
-            <mxPoint x="-383.0" y="-22.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e11" value="Генерирует ответ на разрешённом&lt;br&gt;контексте" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="models">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1303.0" y="1147.0" />
-              <mxPoint x="1509.0" y="1239.0" />
-              <mxPoint x="1809.0" y="1292.0" />
-              <mxPoint x="2069.0" y="1292.0" />
-              <mxPoint x="3117.0" y="1175.0" />
-            </Array>
-            <mxPoint x="430.0" y="-44.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e12" value="Записывает безопасные события&lt;br&gt;выполнения" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="telemetry">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1303.0" y="844.0" />
-              <mxPoint x="1509.0" y="724.0" />
-              <mxPoint x="1809.0" y="679.0" />
-            </Array>
-            <mxPoint x="130.0" y="-49.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e13" value="Получает проверенный контекст для&lt;br&gt;оценки" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="planner" target="context">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1809.0" y="1024.0" />
-              <mxPoint x="2069.0" y="979.0" />
-            </Array>
-            <mxPoint x="-130.0" y="-11.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e14" value="Анализ вопроса и разрешённых&lt;br&gt;знаний" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="planner" target="models">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1809.0" y="1176.0" />
-              <mxPoint x="2069.0" y="1176.0" />
-              <mxPoint x="3117.0" y="1160.0" />
-            </Array>
-            <mxPoint x="424.5" y="-18.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e15" value="Вызывает vector_search,&lt;br&gt;lookup_entity, graph_search" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tools" target="retrieval">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-156.3" y="-8.6" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e16" value="Фиксирует вызовы и время" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tools" target="telemetry">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-63.2" y="-20.8" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e17" value="Параметризованные запросы, только&lt;br&gt;разрешённые пути&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="graph">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2878.0" y="678.0" />
-              <mxPoint x="3157.0" y="473.0" />
-            </Array>
-            <mxPoint x="-139.5" y="13.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e18" value="Поиск с фильтрами разрешённых&lt;br&gt;версий&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="vectors">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2878.0" y="678.0" />
-              <mxPoint x="2918.0" y="459.0" />
-            </Array>
-            <mxPoint x="99.5" y="-140.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e19" value="Проверяет ACL и версию до каждого&lt;br&gt;перехода" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="auth">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-49.0" y="-43.1" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e20" value="Получает embedding запроса" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="models">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2918.0" y="871.0" />
-            </Array>
-            <mxPoint x="99.5" y="-5.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e21" value="Перепроверяет актуальные права&lt;br&gt;перед моделью" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="auth">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2918.0" y="904.0" />
-            </Array>
-            <mxPoint x="-170.0" y="-8.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e22" value="Получает чанки по ID" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="retrieval">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-42.6" y="-16.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e23" value="Ранжирует доступные тексты" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="models">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-198.8" y="-41.2" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e24" value="Проверяет актуальность всех&lt;br&gt;источников перед выдачей" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="guard" target="auth">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2618.0" y="999.0" />
-              <mxPoint x="3117.0" y="984.0" />
-            </Array>
-            <mxPoint x="-623.5" y="10.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e25" value="Читает и пишет метаданные сессий&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memory" target="registry">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2878.0" y="487.0" />
-              <mxPoint x="2918.0" y="291.0" />
-              <mxPoint x="3157.0" y="137.0" />
-              <mxPoint x="3437.0" y="137.0" />
+              <mxPoint x="989.0" y="840.0" />
+              <mxPoint x="1289.0" y="859.0" />
+              <mxPoint x="1542.0" y="928.0" />
+              <mxPoint x="1842.0" y="958.0" />
+              <mxPoint x="2102.0" y="958.0" />
             </Array>
             <mxPoint x="130.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e26" value="Проверяет владельца и права" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memory" target="auth">
+        <mxCell id="e6" value="Получает JWKS по настроенному&lt;br&gt;адресу; интроспекция при&lt;br&gt;необходимости (план)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC / HTTP(S)]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="authentication" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="3117.0" y="773.0" />
+              <mxPoint x="1329.0" y="1009.0" />
             </Array>
-            <mxPoint x="-99.5" y="-101.5" as="offset" />
+            <mxPoint x="86.5" y="-22.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e27" value="Генерация и мультимодальный анализ&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="llm">
+        <mxCell id="e7" value="Читает актуальные ACL, роли и&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-84.2" y="-162.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Планирует запрос и оценивает&lt;br&gt;контекст&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="planner">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="3437.0" y="975.0" />
-              <mxPoint x="3457.0" y="913.0" />
+              <mxPoint x="1329.0" y="436.0" />
             </Array>
-            <mxPoint x="105.0" y="-38.0" as="offset" />
+            <mxPoint x="86.5" y="-82.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e28" value="Векторизация&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="embeddings">
+        <mxCell id="e9" value="Выполняет начальный и&lt;br&gt;дополнительный поиск&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="tools">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-51.1" y="-12.6" as="offset" />
+            <Array as="points">
+              <mxPoint x="1329.0" y="634.0" />
+            </Array>
+            <mxPoint x="86.5" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e29" value="Ранжирование&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="reranker">
+        <mxCell id="e10" value="Получает разрешённый контекст и&lt;br&gt;ссылки&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="context">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-51.4" y="-50.5" as="offset" />
+            <Array as="points">
+              <mxPoint x="1329.0" y="512.0" />
+              <mxPoint x="1842.0" y="461.0" />
+            </Array>
+            <mxPoint x="-170.0" y="-11.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e30" value="Безопасные traces и metrics&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OTLP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="telemetry" target="collector">
+        <mxCell id="e11" value="Валидирует вход и выход&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="guard">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-43.4" y="-26.2" as="offset" />
+            <mxPoint x="-267.0" y="-12.9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="Генерирует ответ на разрешённом&lt;br&gt;контексте&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="models">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1329.0" y="326.0" />
+              <mxPoint x="1542.0" y="216.0" />
+              <mxPoint x="1802.0" y="216.0" />
+              <mxPoint x="2611.0" y="284.0" />
+              <mxPoint x="3150.0" y="334.0" />
+            </Array>
+            <mxPoint x="470.0" y="12.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="Записывает безопасные события&lt;br&gt;выполнения&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="agent" target="telemetry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1329.0" y="656.0" />
+              <mxPoint x="1542.0" y="775.0" />
+            </Array>
+            <mxPoint x="130.0" y="-16.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="Получает проверенный контекст для&lt;br&gt;оценки&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="planner" target="context">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1842.0" y="364.0" />
+            </Array>
+            <mxPoint x="130.0" y="-16.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="Анализ вопроса и разрешённых&lt;br&gt;знаний&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="planner" target="models">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-343.9" y="-28.9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="Вызывает vector_search,&lt;br&gt;lookup_entity, graph_search&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tools" target="retrieval">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2102.0" y="664.0" />
+            </Array>
+            <mxPoint x="170.0" y="-12.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="Фиксирует вызовы и время&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tools" target="telemetry">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-63.2" y="-53.2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="Параметризованные запросы, только&lt;br&gt;разрешённые пути&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="graph">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2911.0" y="859.0" />
+              <mxPoint x="2951.0" y="955.0" />
+            </Array>
+            <mxPoint x="99.5" y="-16.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" value="Поиск с фильтрами разрешённых&lt;br&gt;версий&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="vectors">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2911.0" y="859.0" />
+              <mxPoint x="2951.0" y="1083.0" />
+            </Array>
+            <mxPoint x="99.5" y="-16.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" value="Проверяет ACL и версию до каждого&lt;br&gt;перехода&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-49.0" y="-35.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" value="Получает embedding запроса&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="retrieval" target="models">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-70.7" y="-26.9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" value="Перепроверяет актуальные права&lt;br&gt;перед моделью&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3150.0" y="599.0" />
+            </Array>
+            <mxPoint x="-369.0" y="-104.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e23" value="Получает чанки по ID&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="retrieval">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2442.0" y="635.0" />
+            </Array>
+            <mxPoint x="84.5" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" value="Ранжирует доступные тексты&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="context" target="models">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-198.8" y="-3.9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e25" value="Проверяет актуальность всех&lt;br&gt;источников перед выдачей&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="guard" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2611.0" y="606.0" />
+              <mxPoint x="2911.0" y="635.0" />
+              <mxPoint x="3150.0" y="702.0" />
+            </Array>
+            <mxPoint x="-384.5" y="-60.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" value="Читает и пишет метаданные сессий&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memory" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2911.0" y="1034.0" />
+              <mxPoint x="2951.0" y="1203.0" />
+              <mxPoint x="3190.0" y="1400.0" />
+              <mxPoint x="3470.0" y="1400.0" />
+            </Array>
+            <mxPoint x="130.0" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e27" value="Проверяет владельца и права&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memory" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3150.0" y="869.0" />
+            </Array>
+            <mxPoint x="-99.5" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e28" value="Генерация и мультимодальный анализ&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="llm">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-51.6" y="-58.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e29" value="Векторизация&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="embeddings">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-51.6" y="-25.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e30" value="Ранжирование&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="reranker">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-51.1" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e31" value="Безопасные traces и metrics&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OTLP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="telemetry" target="collector">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2651.0" y="1042.0" />
+            </Array>
+            <mxPoint x="-124.5" y="-142.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="footer" value="DevKnowledge AI  ·  источник: workspace.dsl  ·  проектная архитектура" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontColor=#64748b;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="45" y="1461.0" width="3912.0" height="30" as="geometry" />
+          <mxGeometry x="45" y="1410.0" width="3945.0" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="C4_L3_Ingestion" name="C4_L3_Ingestion">
-    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2980" pageHeight="1384" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2987" pageHeight="1329" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="heading" value="C4 L3 — Ingestion and Document Lifecycle" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
-          <mxGeometry x="45" y="20" width="2890.0" height="38" as="geometry" />
+          <mxGeometry x="45" y="20" width="2897.0" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Backend: жизненный цикл и обработка источников." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
-          <mxGeometry x="45" y="61" width="2890.0" height="35" as="geometry" />
+        <mxCell id="subtitle" value="Backend: аутентификация по токену, предметная авторизация, жизненный цикл и обработка источников." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="45" y="61" width="2897.0" height="35" as="geometry" />
         </mxCell>
         <mxCell id="cluster_g0" value="Backend" style="rounded=1;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#94a3b8;dashed=1;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;fontSize=15;fontStyle=1;fontColor=#475569;connectable=0;" vertex="1" parent="1">
-          <mxGeometry x="472.0" y="613.0" width="1923.0" height="366.0" as="geometry" />
+          <mxGeometry x="472.0" y="438.0" width="1930.0" height="493.0" as="geometry" />
         </mxCell>
-        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="55.0" y="1112.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Reverse proxy (выбор продукта открыт)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;HTTPS, маршрутизация и ограничение внешнего доступа.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="1045.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="keycloak" value="&lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Keycloak]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Внутренний IdP: OIDC, вход, токены, учётные записи и сессии.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="1181.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1572.0" y="1086.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="registry" value="&lt;b&gt;Document Registry&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · PostgreSQL]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Реестр идентификаторов issuer/sub, проектных ролей, ACL, активных версий и сессий.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="115.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="1126.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="graph" value="&lt;b&gt;Knowledge Graph&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Neo4j]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Сущности, отношения, тексты чанков и provenance.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="1006.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="290.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="vectors" value="&lt;b&gt;Vector Index&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Qdrant]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Эмбеддинги, chunk_id, версии и фильтры ACL.&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="465.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="951.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="originals" value="&lt;b&gt;Хранилище оригиналов&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Local volume]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Защищённые исходные файлы для просмотра и повторной обработки.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="115.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="llm" value="&lt;b&gt;LLM / VLM Serving&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Self-hosted OpenAI-compatible API]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Генерация, извлечение знаний, анализ изображений; без доступа к БД.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2665.0" y="481.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2672.0" y="306.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="embeddings" value="&lt;b&gt;Embedding Serving&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · Self-hosted]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Векторизация запросов и фрагментов.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0f2ea;strokeColor=#27745c;fontColor=#184e40;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2665.0" y="656.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2672.0" y="481.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="collector" value="&lt;b&gt;Telemetry Collector&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Container · OpenTelemetry Collector]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Принимает и маршрутизирует безопасную телеметрию.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2665.0" y="831.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2672.0" y="656.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="api" value="&lt;b&gt;API Controllers&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · FastAPI]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;REST API: вопросы, загрузка, просмотр, изменение ACL; формирует доверенный контекст.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="492.0" y="831.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="api" value="&lt;b&gt;API Controllers&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · FastAPI]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;REST API: принимает запросы; через IAM-адаптер и сервис прав формирует доверенный контекст для разрешённых операций.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="492.0" y="704.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="auth" value="&lt;b&gt;Authorization Service&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверка JWT, issuer/audience/JWKS; актуальные проектные роли, активные версии и ACL; default deny.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1565.0" y="831.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="authentication" value="&lt;b&gt;Authentication Adapter&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python / OIDC JWT library (план)]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверяет access token Keycloak: подпись, issuer, audience, expiry и тип; возвращает проверенную identity. Не хранит пароли и не выдаёт токены.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1029.0" y="783.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;Authorization Service&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;По проверенной identity определяет актуальные проектные роли, разрешённые источники, версии и операции; default deny. Не валидирует JWT.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1572.0" y="656.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="docs" value="&lt;b&gt;Document Lifecycle&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Создание, версии, ACL, удаление, идемпотентный повтор, публикация готовой версии.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1022.0" y="656.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1029.0" y="481.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="ingestion" value="&lt;b&gt;Ingestion Pipeline&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Парсинг, VLM, chunking, извлечение и проверка знаний, индексация.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1565.0" y="656.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1572.0" y="481.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="models" value="&lt;b&gt;Model Clients&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · Python]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Внутренние API генерации, VLM, embedding и reranker; таймауты.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="656.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="481.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
         <mxCell id="telemetry" value="&lt;b&gt;Telemetry Adapter&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Component · OpenTelemetry SDK]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Метрики, трассировка узлов и инструментов без закрытого текста.&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d7e8f7;strokeColor=#1d4e89;fontColor=#17365d;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="2115.0" y="831.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="2122.0" y="656.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="e0" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="keycloak">
+        <mxCell id="e0" value="Маршрутизирует вход OIDC (целевая&lt;br&gt;схема)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="gateway" target="keycloak">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="621.0" y="1214.0" />
-              <mxPoint x="1696.0" y="1214.0" />
-            </Array>
-            <mxPoint x="531.0" y="-16.5" as="offset" />
+            <mxPoint x="-384.0" y="-30.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e1" value="Передаёт запросы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[HTTP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="api">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-41.9" y="-9.4" as="offset" />
+            <mxPoint x="-52.6" y="-0.3" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e2" value="Проверяет access token и&lt;br&gt;определяет доступ" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="auth">
+        <mxCell id="e2" value="Проверяет access token и получает&lt;br&gt;подтверждённую identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="authentication">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-197.8" y="-11.0" as="offset" />
+            <mxPoint x="-48.3" y="-37.1" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" value="Вызывает операции с документами" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="docs">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-47.1" y="-20.4" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e4" value="Получает JWKS; проверяет&lt;br&gt;актуальность сессии согласно&lt;br&gt;политике&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="keycloak">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-68.9" y="-128.0" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e5" value="Читает актуальные ACL, роли и&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="registry">
+        <mxCell id="e3" value="Проверяет проектные права по&lt;br&gt;подтверждённой identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="auth">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1825.0" y="807.0" />
-              <mxPoint x="1865.0" y="486.0" />
-              <mxPoint x="2115.0" y="266.0" />
+              <mxPoint x="792.0" y="750.0" />
             </Array>
-            <mxPoint x="105.0" y="-199.5" as="offset" />
+            <mxPoint x="367.0" y="-31.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="Регистрирует версии, ACL,&lt;br&gt;состояния; переключает&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="registry">
+        <mxCell id="e4" value="Вызывает операции с документами&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="api" target="docs">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1322.0" y="547.0" />
-              <mxPoint x="1565.0" y="377.0" />
+              <mxPoint x="792.0" y="677.0" />
             </Array>
-            <mxPoint x="130.0" y="-94.0" as="offset" />
+            <mxPoint x="98.5" y="-80.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e7" value="Удаляет устаревшие подтверждения&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="graph">
+        <mxCell id="e5" value="Получает JWKS по настроенному&lt;br&gt;адресу; интроспекция при&lt;br&gt;необходимости (план)&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OIDC / HTTP(S)]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="authentication" target="keycloak">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1322.0" y="850.0" />
-              <mxPoint x="1565.0" y="1004.0" />
-              <mxPoint x="1865.0" y="1040.0" />
+              <mxPoint x="1329.0" y="1071.0" />
+            </Array>
+            <mxPoint x="101.5" y="-22.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="Читает актуальные ACL, роли и&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="auth" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2082.0" y="957.0" />
+              <mxPoint x="2122.0" y="1103.0" />
+            </Array>
+            <mxPoint x="-145.0" y="-287.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Регистрирует версии, ACL,&lt;br&gt;состояния; переключает&lt;br&gt;active_version&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1289.0" y="691.0" />
+              <mxPoint x="1329.0" y="813.0" />
+              <mxPoint x="1572.0" y="948.0" />
+            </Array>
+            <mxPoint x="373.0" y="113.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Удаляет устаревшие подтверждения&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="graph">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1872.0" y="352.0" />
+              <mxPoint x="2082.0" y="352.0" />
+            </Array>
+            <mxPoint x="-380.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="Удаляет устаревшие векторы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="vectors">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1329.0" y="675.0" />
+              <mxPoint x="1572.0" y="829.0" />
+              <mxPoint x="2082.0" y="957.0" />
             </Array>
             <mxPoint x="130.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" value="Удаляет устаревшие векторы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="vectors">
+        <mxCell id="e10" value="Сохраняет и читает оригиналы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Filesystem]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="originals">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1865.0" y="558.0" />
+              <mxPoint x="1329.0" y="437.0" />
+              <mxPoint x="1572.0" y="330.0" />
             </Array>
-            <mxPoint x="-170.0" y="-1.0" as="offset" />
+            <mxPoint x="130.0" y="-66.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="Сохраняет и читает оригиналы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Filesystem]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="originals">
+        <mxCell id="e11" value="Проверяет право управлять&lt;br&gt;документом&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="auth">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-50.0" y="-63.2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="Индексирует подготовленную версию&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="ingestion">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-49.8" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="Записывает валидированные знания и&lt;br&gt;provenance&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="graph">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1322.0" y="624.0" />
-              <mxPoint x="1865.0" y="392.0" />
+              <mxPoint x="2082.0" y="477.0" />
+              <mxPoint x="2122.0" y="427.0" />
             </Array>
-            <mxPoint x="-170.0" y="7.0" as="offset" />
+            <mxPoint x="-145.0" y="33.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" value="Проверяет право управлять&lt;br&gt;документом" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="auth">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-50.0" y="-57.7" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e11" value="Индексирует подготовленную версию" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="docs" target="ingestion">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-49.8" y="-5.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e12" value="Записывает валидированные знания и&lt;br&gt;provenance&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Bolt]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="graph">
+        <mxCell id="e14" value="Записывает эмбеддинги и метаданные&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="vectors">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1825.0" y="807.0" />
-              <mxPoint x="1865.0" y="885.0" />
-              <mxPoint x="2075.0" y="953.0" />
-              <mxPoint x="2115.0" y="990.0" />
+              <mxPoint x="1832.0" y="632.0" />
+              <mxPoint x="1872.0" y="697.0" />
+              <mxPoint x="2082.0" y="788.0" />
+              <mxPoint x="2122.0" y="942.0" />
             </Array>
-            <mxPoint x="-105.0" y="-84.5" as="offset" />
+            <mxPoint x="-105.0" y="-102.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" value="Записывает эмбеддинги и метаданные&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[REST / gRPC]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="vectors">
+        <mxCell id="e15" value="Читает файл зарегистрированной&lt;br&gt;версии&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="originals">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-71.9" y="-32.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="VLM, extraction, judge, embeddings&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="models">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2075.0" y="661.0" />
-              <mxPoint x="2115.0" y="602.0" />
+              <mxPoint x="1872.0" y="551.0" />
+              <mxPoint x="2082.0" y="551.0" />
             </Array>
-            <mxPoint x="-145.0" y="48.0" as="offset" />
+            <mxPoint x="-105.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" value="Читает файл зарегистрированной&lt;br&gt;версии" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="originals">
+        <mxCell id="e17" value="Метрики и статус индексации&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="telemetry">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2075.0" y="515.0" />
-              <mxPoint x="2115.0" y="441.0" />
-            </Array>
-            <mxPoint x="-145.0" y="63.0" as="offset" />
+            <mxPoint x="-51.6" y="-58.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e15" value="VLM, extraction, judge, embeddings" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="models">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1865.0" y="721.0" />
-              <mxPoint x="2075.0" y="721.0" />
-            </Array>
-            <mxPoint x="-105.0" y="-5.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e16" value="Метрики и статус индексации" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ingestion" target="telemetry">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2075.0" y="841.0" />
-            </Array>
-            <mxPoint x="-105.0" y="-69.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e17" value="Генерация и мультимодальный анализ&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="llm">
+        <mxCell id="e18" value="Генерация и мультимодальный анализ&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="llm">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-51.6" y="-25.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" value="Векторизация&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="embeddings">
+        <mxCell id="e19" value="Векторизация&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Internal API]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="models" target="embeddings">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-51.1" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" value="Безопасные traces и metrics&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OTLP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="telemetry" target="collector">
+        <mxCell id="e20" value="Безопасные traces и metrics&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[OTLP]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="telemetry" target="collector">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-51.1" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="footer" value="DevKnowledge AI  ·  источник: workspace.dsl  ·  проектная архитектура" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontColor=#64748b;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="45" y="1319.0" width="2870.0" height="30" as="geometry" />
+          <mxGeometry x="45" y="1264.0" width="2877.0" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="C4_L4_Code" name="C4_L4_Code">
-    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1818" pageHeight="843" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1412" pageHeight="684" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="heading" value="C4 L4 — Agent Python contracts (design)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
-          <mxGeometry x="45" y="20" width="1728.0" height="38" as="geometry" />
+        <mxCell id="heading" value="C4 L4 — Agent Runtime (projected code)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
+          <mxGeometry x="45" y="20" width="1322.0" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Проектные Python-контракты (не reverse engineering)." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
-          <mxGeometry x="45" y="61" width="1728.0" height="35" as="geometry" />
+        <mxCell id="subtitle" value="Проектные Python-контракты; реализация ещё не подтверждена." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="45" y="61" width="1322.0" height="35" as="geometry" />
         </mxCell>
         <mxCell id="codeState" value="&lt;b&gt;AgentState&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · TypedDict]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;question, search_targets, candidate_ids, next_action, iteration, answer, citations&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="590.0" y="115.0" width="260.0" height="128.0" as="geometry" />
+          <mxGeometry x="1097.0" y="115.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeCtx" value="&lt;b&gt;AgentContext&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · TypedDict]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;user_id, session_id, project_id, limits; доверенный backend&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="590.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="codeCtx" value="&lt;b&gt;AgentContext&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · TypedDict]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;user_id, session_id, project_id, limits; доверенный backend, без JWT и пароля&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1097.0" y="481.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeRuntime" value="&lt;b&gt;AgentRuntime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python module]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Компилирует StateGraph, исполняет условные переходы&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="55.0" y="378.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="codeRuntime" value="&lt;b&gt;AgentRuntime&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python module]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Компилирует StateGraph и запускает запрос&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="242.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeDispatch" value="&lt;b&gt;ToolDispatcher&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Allowlist, typed args, budgets, execution&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="590.0" y="465.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="codeRouter" value="&lt;b&gt;route_next&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python function]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Маршрутизация по достаточности контекста и бюджету; безопасное завершение&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="576.0" y="179.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeArgs" value="&lt;b&gt;SearchArgs&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Pydantic models]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;VectorSearchArgs, LookupEntityArgs, GraphSearchArgs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="994.0" y="465.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="codeBudget" value="&lt;b&gt;ExecutionBudget&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Лимиты итераций, времени и повторных вызовов&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1097.0" y="295.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeRetrieval" value="&lt;b&gt;RetrievalService&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;vector_search, lookup_entity, graph_search, get_chunk&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="994.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+        <mxCell id="codeNodes" value="&lt;b&gt;AgentNodes&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python module]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Узлы графа вызывают контракты retrieval, tools, guardrails и models&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="576.0" y="354.0" width="260.0" height="128.0" as="geometry" />
         </mxCell>
-        <mxCell id="codeAuth" value="&lt;b&gt;AuthorizationService&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;validate_token, authorize_source, authorize_hop, current_scope&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1503.0" y="375.0" width="260.0" height="128.0" as="geometry" />
-        </mxCell>
-        <mxCell id="codeEvidence" value="&lt;b&gt;EvidenceRef&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Data class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;chunk_id, document_id, version, retrieval_methods&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1503.0" y="553.0" width="260.0" height="128.0" as="geometry" />
-        </mxCell>
-        <mxCell id="codeBuilder" value="&lt;b&gt;ContextBuilder&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;authorize, rerank, fit_budget, citations&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="994.0" y="640.0" width="260.0" height="128.0" as="geometry" />
-        </mxCell>
-        <mxCell id="e0" value="Читает и обновляет" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeState">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-48.4" y="-27.1" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e1" value="Получает доверенный контекст" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeCtx">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-47.6" y="-12.6" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e2" value="Вызывает разрешённый инструмент" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeDispatch">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-47.6" y="-27.8" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e3" value="Готовит контекст" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeBuilder">
+        <mxCell id="e0" value="Читает и обновляет&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeState">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="590.0" y="627.0" />
+              <mxPoint x="355.0" y="233.0" />
+              <mxPoint x="576.0" y="155.0" />
+              <mxPoint x="836.0" y="155.0" />
             </Array>
-            <mxPoint x="130.0" y="-5.5" as="offset" />
+            <mxPoint x="130.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" value="Валидирует" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeDispatch" target="codeArgs">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-20.5" y="-5.5" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e5" value="Вызывает" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeDispatch" target="codeRetrieval">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-20.9" y="-5.9" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e6" value="Проверяет доступ и версии" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRetrieval" target="codeAuth">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-42.3" y="-25.1" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e7" value="Возвращает ссылки на evidence" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRetrieval" target="codeEvidence">
+        <mxCell id="e1" value="Получает доверенный контекст&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeCtx">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1294.0" y="432.0" />
-              <mxPoint x="1463.0" y="499.0" />
+              <mxPoint x="576.0" y="528.0" />
             </Array>
-            <mxPoint x="-84.5" y="-72.5" as="offset" />
+            <mxPoint x="130.0" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" value="Перепроверяет права" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeBuilder" target="codeAuth">
+        <mxCell id="e2" value="Регистрирует условные переходы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeRouter">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-46.0" y="-19.9" as="offset" />
+            <mxPoint x="-45.0" y="-14.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="Использует" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeBuilder" target="codeEvidence">
+        <mxCell id="e3" value="Регистрирует узлы&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRuntime" target="codeNodes">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-42.3" y="-10.7" as="offset" />
+            <mxPoint x="-45.0" y="-36.7" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="Читает состояние&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRouter" target="codeState">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-45.0" y="-14.4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Проверяет лимиты&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRouter" target="codeBudget">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1057.0" y="304.0" />
+            </Array>
+            <mxPoint x="-90.5" y="-41.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="Возвращает обновления&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeNodes" target="codeState">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="876.0" y="378.0" />
+              <mxPoint x="1057.0" y="337.0" />
+              <mxPoint x="1097.0" y="271.0" />
+            </Array>
+            <mxPoint x="-90.5" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Использует доверенный контекст&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeNodes" target="codeCtx">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-45.0" y="-40.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Учитывает бюджет выполнения&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeNodes" target="codeBudget">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1057.0" y="407.0" />
+            </Array>
+            <mxPoint x="-90.5" y="-11.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="footer" value="DevKnowledge AI  ·  источник: workspace.dsl  ·  проектная архитектура" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontColor=#64748b;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="45" y="778.0" width="1708.0" height="30" as="geometry" />
+          <mxGeometry x="45" y="619.0" width="1302.0" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="Security_Contracts" name="Security_Contracts">
+    <mxGraphModel dx="1422" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1397" pageHeight="701" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="Supplementary — Security interfaces (projected code)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#17365d;" vertex="1" parent="1">
+          <mxGeometry x="45" y="20" width="1307.0" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Проектные Python-контракты; реализация ещё не подтверждена." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontSize=14;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="45" y="61" width="1307.0" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="codeApi" value="&lt;b&gt;API dependency&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · FastAPI function]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Получает токен, вызывает IAM-адаптер и проверку проектного доступа&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="141.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeAuthentication" value="&lt;b&gt;AuthenticationAdapter&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;validate_access_token; получает JWKS, проверяет claims&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="564.0" y="115.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeIdentity" value="&lt;b&gt;VerifiedIdentity&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Data class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;issuer, subject; без пароля и сырого access token&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1082.0" y="115.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeAuth" value="&lt;b&gt;AuthorizationService&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;current_scope, authorize_source, authorize_hop; без validate_token&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="564.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeAccess" value="&lt;b&gt;AuthorizationScope&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Data class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;user_id, project_id, разрешённые document_id/version; актуализируется при доступе&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1082.0" y="290.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeRetrieval" value="&lt;b&gt;RetrievalService&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;vector_search, lookup_entity, graph_search, get_chunk&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="498.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeEvidence" value="&lt;b&gt;EvidenceRef&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Data class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;chunk_id, document_id, version, retrieval_methods&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="564.0" y="498.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="codeBuilder" value="&lt;b&gt;ContextBuilder&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;[Code · Python class]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;authorize, rerank, fit_budget, citations&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1e9f7;strokeColor=#745093;fontColor=#47315a;fontSize=15;spacing=7;strokeWidth=1.5;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="55.0" y="318.0" width="260.0" height="128.0" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="Проверяет токен&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeApi" target="codeAuthentication">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-42.3" y="-11.8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="Проверяет проектный доступ&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeApi" target="codeAuth">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-42.6" y="-45.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="Возвращает проверенную identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeAuthentication" target="codeIdentity">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-43.8" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="Использует проверенную identity&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeAuth" target="codeIdentity">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-44.2" y="-21.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="Вычисляет актуальную область&lt;br&gt;доступа&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeAuth" target="codeAccess">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-43.8" y="-16.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Проверяет доступ и версии&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRetrieval" target="codeAuth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="524.0" y="508.0" />
+            </Array>
+            <mxPoint x="-84.5" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="Возвращает ссылки на evidence&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeRetrieval" target="codeEvidence">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="355.0" y="578.0" />
+              <mxPoint x="524.0" y="578.0" />
+            </Array>
+            <mxPoint x="-84.5" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Перепроверяет права&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeBuilder" target="codeAuth">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-42.3" y="-12.7" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Использует&lt;br&gt;&lt;span style=&quot;font-size:10px&quot;&gt;[Python call]&lt;/span&gt;" style="html=1;rounded=0;edgeStyle=none;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#334155;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="codeBuilder" target="codeEvidence">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="524.0" y="475.0" />
+            </Array>
+            <mxPoint x="-84.5" y="-57.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="footer" value="DevKnowledge AI  ·  источник: workspace.dsl  ·  проектная архитектура" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontColor=#64748b;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="45" y="636.0" width="1287.0" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
