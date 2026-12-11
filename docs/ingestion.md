@@ -52,4 +52,37 @@ Register only after dry-run succeeds, with project reporthub and roles seeded.
 Repeat registration should not create duplicates. No migration or password change.
 The one-off container shares the originals volume and data network, mounts the
 corpus read-only and does not expose service ports. Actual tests and corpus parsing
-pending local execution.
+confirmed successful by the user.
+
+
+## Increment 15.3–15.4: read-only preparation
+
+Original reader uses the authoritative pending registry snapshot, checks the exact document/hash path,
+size and SHA-256. No user-supplied file references. Visual preparation renders the original PDF
+page, extracts the referenced embedded DOCX image or decodes PNG/JPEG. Images are normalized to
+RGB PNG, maximum side 2048 pixels, with image hash and original provenance. No network calls.
+VLM protocol binds observation to trusted block metadata; description remains unverified and must
+not become an accepted fact automatically. Real model and visual deduplication remain pending.
+
+Chunk planning is per structured block, preserves section context and table headers when within
+budget; oversized headers are emitted separately and long rows/text split with overlap.
+The provisional budget is 512 UTF-8 bytes and 64 bytes overlap (conservative, NOT measured model
+tokens); actual tokenizer/configuration must be chosen at model integration. No token-limit claim
+for arbitrary tokenizers. Chunk UUID matches VersionGraph's deterministic ID. Each plan includes
+block ID, original reference, location and part. Full structured provenance persistence is
+a later indexing task. Visual blocks are excluded and explicitly listed as pending; the plan is
+not a complete indexable batch. No publication or graph/vector writes.
+
+Local PowerShell (from root):
+
+```powershell
+git pull origin main
+cd infra
+docker compose up -d --build --no-deps backend
+Get-Content -Raw ../tests/test_ingestion_preparation.py | docker compose exec -T backend python -
+docker compose exec backend python -m app.ingestion.prepare --project reporthub
+```
+
+Expected 9 unit tests, 15 pending sources, nonzero deterministic chunks and prepared visual
+inputs, then Preparation PASSED. Actual counts depend on parsed corpus. No model required.
+Existing originals and registry are read only. Tests authored, actual execution pending.
