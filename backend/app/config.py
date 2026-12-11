@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     neo4j_user: str = "neo4j"
     neo4j_password: SecretStr
     qdrant_url: str = "http://qdrant:6333"
+    qdrant_collection: str = Field(default="knowledge_chunks_v1", pattern=r"^[A-Za-z0-9_-]{1,100}$")
+    embedding_dimension: int = Field(default=768, ge=1, le=65536)
     qdrant_api_key: SecretStr
     oidc_issuer: str = "http://localhost:8080/realms/devknowledge"
     oidc_internal_url: str = "http://keycloak:8080/realms/devknowledge"
