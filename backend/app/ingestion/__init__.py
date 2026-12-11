@@ -1,0 +1,1 @@
+"""Trusted document ingestion."""
