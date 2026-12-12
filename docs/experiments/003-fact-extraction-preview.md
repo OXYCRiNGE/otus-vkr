@@ -12,3 +12,7 @@ From infra:
     docker compose -f compose.yaml exec backend python -m app.ingestion.extraction_smoke
 
 The previous model-client integration was verified by the operator: 11 unit tests passed and live backend smoke passed for all four roles. Fact extraction tests are pending.
+
+## Iteration 2 — task decomposition
+
+Initial live run: all 10 unit tests passed; the visual description contained the four expected interactions, but only HAS_DECISION was extracted (1/4). No candidates were emitted for the sampled ADR-019 text. The validator rejected zero. Replace the combined generation prompt with focused dependency, component-mention and conditional ADR passes. Add a conservative same-clause subject/action/target order check for dependency candidates. This can reduce recall on unusual syntax and does not prove semantic entailment. No facts are hard-coded into extraction; the smoke expected set is evaluation-only. Re-run the preview and new unit tests; quality improvement is not yet measured.

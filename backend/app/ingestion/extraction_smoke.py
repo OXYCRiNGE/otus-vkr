@@ -60,6 +60,7 @@ def main():
                 raise RuntimeError("Expected ADR text fragment missing")
             for chunk in selected:
                 print("Chunk:", chunk.ordinal, chunk.location)
+                print("Source text:", chunk.text)
                 display(extractor.extract(chunk.text, chunk.ordinal))
     if found != {"architecture.png", "ADR-019.md"}:
         raise RuntimeError("Required pending sources not found")

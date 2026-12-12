@@ -1,5 +1,7 @@
 import unittest
-from app.ingestion.extraction import Candidate, ExtractionOutput, FactExtractor, validate_candidate
+from app.ingestion.extraction import (Candidate, DependencyCandidate, DependencyOutput,
+    MentionCandidate, MentionOutput, DecisionCandidate, DecisionOutput,
+    FactExtractor, validate_candidate)
 
 
 def candidate(**updates):
@@ -62,14 +64,54 @@ class FactExtractionTest(unittest.TestCase):
         result = FactExtractor(None).extract(c.evidence, 0, uncertain_visual=True)
         self.assertEqual(result.accepted, ())
 
+    def test_reverse_direction(self):
+        c = candidate(subject="RabbitMQ", target="Report Service")
+        with self.assertRaises(ValueError):
+            validate_candidate(c, c.evidence, 0)
+
+    def test_coordinated_actions(self):
+        text = "Worker публикует событие в Queue и записывает результат в DB"
+        for target, interaction in (("Queue", "publishes_to"), ("DB", "writes_to")):
+            c = candidate(subject="Worker", target=target, interaction_type=interaction, evidence=text)
+            self.assertEqual(validate_candidate(c, text, 0).fact.target.key, target)
+
+    def test_cross_clause_rejected(self):
+        c = candidate(subject="API Gateway", evidence="API Gateway вызывает Report Service; Report Service публикует задания в RabbitMQ")
+        with self.assertRaises(ValueError):
+            validate_candidate(c, c.evidence, 0)
+
     def test_deduplicate_and_reject(self):
         c = candidate()
+        row = DependencyCandidate(subject=c.subject, target=c.target,
+            interaction_type=c.interaction_type, evidence=c.evidence)
         class Stub:
             def structured(self, messages, output_type, max_tokens):
-                return ExtractionOutput(candidates=(c, c, candidate(subject="API Gateway")))
+                if output_type is DependencyOutput:
+                    return DependencyOutput(relations=(row, row, row.model_copy(update={"subject":"API Gateway"})))
+                if output_type is MentionOutput:
+                    return MentionOutput(components=())
+                raise AssertionError("Unexpected ADR pass")
         result = FactExtractor(Stub()).extract(c.evidence, 0)
         self.assertEqual(len(result.accepted), 1)
         self.assertEqual(result.rejected, 1)
+
+    def test_task_specific_passes(self):
+        text = "Worker вызывает Gateway; Worker связан с ADR-123"
+        calls = []
+        class Stub:
+            def structured(self, messages, output_type, max_tokens):
+                calls.append(output_type)
+                if output_type is DependencyOutput:
+                    return DependencyOutput(relations=(DependencyCandidate(subject="Worker",
+                        target="Gateway", interaction_type="calls", evidence="Worker вызывает Gateway"),))
+                if output_type is MentionOutput:
+                    return MentionOutput(components=(MentionCandidate(name="Worker", evidence="Worker"),))
+                return DecisionOutput(decisions=(DecisionCandidate(kind="HAS_DECISION",
+                    subject="Worker", target="ADR-123", evidence="Worker связан с ADR-123"),))
+        result = FactExtractor(Stub()).extract(text, 2)
+        self.assertEqual(calls, [DependencyOutput, MentionOutput, DecisionOutput])
+        self.assertEqual({x.fact.kind for x in result.accepted}, {"DEPENDS_ON","MENTIONS","HAS_DECISION"})
+        self.assertEqual(result.rejected, 0)
 
 
 if __name__ == "__main__":
