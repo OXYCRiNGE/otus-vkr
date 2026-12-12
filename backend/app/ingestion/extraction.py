@@ -25,19 +25,27 @@ class ExtractionOutput(Contract):
 class AcceptedCandidate:
     fact: Fact
     evidence: str
+    origin: str = "model"
+
+
+@dataclass(frozen=True)
+class RejectedCandidate:
+    candidate: Candidate
+    reason: str
 
 
 @dataclass(frozen=True)
 class ExtractionResult:
     accepted: tuple[AcceptedCandidate, ...]
     rejected: int
+    diagnostics: tuple[RejectedCandidate, ...] = ()
 
 
 # Conservative lexical gates, not semantic entailment checks.
 CUES = {
     "calls": r"→|->|http|запрос|вызыва|маршрутиз|calls?|routes?",
     "publishes_to": r"публику|отправля|publish|enqueue",
-    "writes_to": r"записыва|храни|сохраня|writes?|stores?|persist",
+    "writes_to": r"записыва|хран[ия]|сохраня|writes?|stores?|persist|saves?",
     "reads_from": r"чита|извлека|reads?|retriev",
     "consumes_from": r"потребля|получа|consum",
     "unknown": r"→|->|завис|depends",
@@ -178,6 +186,59 @@ subject=точное имя компонента, target=точный ADR.
 """
 
 
+
+# A deliberately narrow lexical recovery pass for explicit storage statements.
+# Component names must already be supported by accepted model candidates.
+STORAGE_VERB = r"(?:хранит|хранят|записывает|записывают|сохраняет|сохраняют|stores?|writes?|persists?|saves?)"
+STORAGE_PREP = r"(?:в|на|into|in|to)"
+STORAGE_OBJECT = r"[^;.!?\n]{1,160}?"
+MODAL = r"\b(?:может|могут|должен|должна|должны|планирует|планируется|если|будет|будут|may|might|could|should|would|will|if)\b"
+
+
+def storage_candidates(text, accepted):
+    """Recover explicit active-voice writes_to relations without inventing entities.
+
+    Direct: A stores data in B.
+    Coordinated: A publishes to Q and stores data in B (first relation validated).
+    Do not infer across sentences, negation, conditionals or uncertain clauses.
+    This is a bounded heuristic, not a general-purpose language parser.
+    """
+    names = set()
+    for item in accepted:
+        for ref in (item.fact.subject, item.fact.target):
+            if ref is not None and ref.kind == "Component":
+                names.add(ref.key)
+    if len(names) < 2 or len(names) > 48:
+        return
+    for clause in re.split(r"[;\n.!?]", text):
+        if re.search(NEGATED, clause) or re.search(UNCERTAIN, clause, re.I) or re.search(MODAL, clause, re.I):
+            continue
+        for subject in sorted(names):
+            subject_pattern = r"(?<![\w-])" + re.escape(subject) + r"(?![\w-])"
+            prefixes = [subject_pattern + r"\s+"]
+            for item in accepted:
+                f = item.fact
+                if (f.kind == "DEPENDS_ON" and f.subject.key == subject
+                    and f.interaction_type in ("calls", "publishes_to", "reads_from", "consumes_from")
+                    and item.evidence.startswith(subject)
+                    and item.evidence.endswith(f.target.key)):
+                    prefixes.append(re.escape(item.evidence) + r"\s+(?:и|and)\s+")
+            for target in sorted(names - {subject}):
+                target_pattern = r"(?<![\w-])" + re.escape(target) + r"(?![\w-])"
+                for prefix in prefixes:
+                    pattern = (prefix + STORAGE_VERB + r"\s+(" + STORAGE_OBJECT + r")\s+"
+                               + STORAGE_PREP + r"\s+" + target_pattern)
+                    for match in re.finditer(pattern, clause, re.I):
+                        # No other named component inside the stored-object phrase.
+                        if any(contains_name(match.group(1), name) for name in names):
+                            continue
+                        quote = match.group()
+                        if not contains_name(quote, subject) or not contains_name(quote, target):
+                            continue
+                        yield Candidate(kind="DEPENDS_ON", subject=subject, target=target,
+                                        interaction_type="writes_to", evidence=quote)
+
+
 class FactExtractor:
     def __init__(self, llm: LLMClient):
         self.llm = llm
@@ -214,14 +275,23 @@ class FactExtractor:
             candidates.extend(Candidate(interaction_type=None, **row.model_dump())
                               for row in decisions.decisions)
 
-        accepted, seen, rejected = [], set(), 0
-        for c in candidates:
+        accepted, seen, diagnostics = [], set(), []
+
+        def accept(c, origin="model"):
             try:
                 item = validate_candidate(c, text, ordinal)
                 key = item.fact.model_dump_json()
                 if key not in seen:
                     seen.add(key)
-                    accepted.append(item)
-            except ValueError:
-                rejected += 1
-        return ExtractionResult(tuple(accepted), rejected)
+                    accepted.append(AcceptedCandidate(item.fact, item.evidence, origin))
+            except ValueError as exc:
+                # Diagnostic payload is returned only to trusted ingestion code;
+                # never expose it in a user-facing error or log it automatically.
+                reason = str(exc) if type(exc) is ValueError else "Invalid ontology shape"
+                diagnostics.append(RejectedCandidate(c, reason))
+
+        for c in candidates:
+            accept(c)
+        for c in storage_candidates(text, tuple(accepted)):
+            accept(c, "storage_rule")
+        return ExtractionResult(tuple(accepted), len(diagnostics), tuple(diagnostics))

@@ -22,8 +22,10 @@ def signature(f):
 
 def display(result):
     for item in result.accepted:
-        print(item.fact.model_dump_json(), "evidence:", item.evidence)
+        print(item.fact.model_dump_json(), "origin:", item.origin, "evidence:", item.evidence)
     print("Accepted candidates:", len(result.accepted), "| rejected:", result.rejected)
+    for row in result.diagnostics:
+        print("REJECTED:", row.candidate.model_dump_json(), "| reason:", row.reason)
 
 
 def main():
