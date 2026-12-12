@@ -12,3 +12,7 @@ From infra:
     docker compose -f compose.yaml exec backend python -m app.ingestion.resolution_smoke
 
 New tests pending execution.
+
+## Observed results
+
+Operator run: 10/10 unit tests passed (0.004 s), 3/3 candidates resolved for the ADR-019 sample and 8/8 for architecture.png. No unresolved candidates in these samples; 4/4 expected canonical architecture relations. No publication.
