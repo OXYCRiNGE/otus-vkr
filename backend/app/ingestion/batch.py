@@ -4,14 +4,15 @@ Model output and diagnostics stay in the trusted operator process.
 No storage writes or publication occur here.
 """
 from dataclasses import dataclass
-from hashlib import sha256
-from app.graph_models import ChunkInput, Fact, VersionGraph
+import re
+from app.graph_models import ChunkInput, Fact, NodeRef, VersionGraph
 from app.ingestion.contracts import Source, RegisteredSource, normalize
 from app.ingestion.parsers import parse_source
 from app.ingestion.chunking import chunk_document, byte_count, ChunkPolicy
 from app.ingestion.visual import prepare_visual, observe
-from app.ingestion.extraction import FactExtractor
+from app.ingestion.extraction import FactExtractor, AcceptedCandidate
 from app.ingestion.judge import FactJudge
+from app.ingestion.resolution import ResolutionError
 from app.repositories.vector import checked_vector
 
 
@@ -68,6 +69,21 @@ def unique_facts(facts):
     return tuple({f.model_dump_json(): f for f in facts}.values())
 
 
+def adr_identity(source, parsed):
+    """Exact registered ID plus matching title, never guess a missing OCR digit."""
+    identifier = source.external_id
+    if (source.source_type != "file" or not re.fullmatch(r"ADR-[0-9]+", identifier)
+        or source.filename not in (identifier+".pdf", identifier+".md", identifier+".docx")):
+        return None
+    first = next((b for b in parsed.blocks if b.kind in ("heading", "text")), None)
+    if first is None:
+        return None
+    title = first.text.splitlines()[0].strip()
+    if not re.match(r"^(?:#{1,6}\s+)?"+re.escape(identifier)+r"(?=$|[\s:–—])", title):
+        return None
+    return identifier, first.location, title
+
+
 class BatchBuilder:
     def __init__(self, models, resolver, dimension=768):
         self.models = models
@@ -83,17 +99,44 @@ class BatchBuilder:
             or set(registered.allowed_roles) != set(source.allowed_roles)):
             raise BatchError("Source snapshot mismatch")
         parsed = normalize(registered, parse_source(source))
-        plan = chunk_document(parsed)
+        adr = adr_identity(source, parsed)
+        prefix = ""
+        if adr:
+            try:
+                self.resolver.resolve_ref(registered.project_id, NodeRef(kind="Decision", key=adr[0]))
+            except ResolutionError:
+                adr = None
+        if adr:
+            prefix = f"Document ADR: {adr[0]}\n"
+        plan = chunk_document(parsed, policy=ChunkPolicy(limit=ChunkPolicy().limit-byte_count(prefix)))
         chunks, facts, reports = [], [], []
         for chunk in plan.chunks:
-            item = chunk.graph_input()
-            result = self.extractor.extract(item.text, item.ordinal)
+            original = chunk.graph_input()
+            result = self.extractor.extract(original.text, original.ordinal)
             resolved = self.resolver.resolve(registered.project_id, result.accepted)
-            judged = self.judge.review_text(resolved.resolved, item.text, item.ordinal)
+            judged = self.judge.review_text(resolved.resolved, original.text, original.ordinal)
+            item = original
+            context = None
+            if adr:
+                # Prefix is trusted document metadata, not a fabricated source quotation.
+                item = ChunkInput(ordinal=original.ordinal, text=prefix+original.text,
+                                  locator=original.locator)
+                context = {"identifier": adr[0], "title_locator": adr[1],
+                           "title": adr[2], "prefix": prefix}
+                if chunk.kind in ("text", "table"):
+                    candidate = AcceptedCandidate(
+                        Fact(kind="EXPLAINS", source_ordinal=item.ordinal,
+                             target=NodeRef(kind="Decision", key=adr[0])),
+                        original.text, "adr_document_context")
+                    contextual = self.resolver.resolve(registered.project_id, [candidate])
+                    for row in contextual.resolved:
+                        judged += (self.judge.adr_text(row, original.text, item.ordinal,
+                                                       adr[0], adr[2]),)
             chunks.append(item)
             facts.extend(row.candidate.fact for row in judged if row.result.verdict == "SUPPORTED")
             reports.append({"kind": "text", "ordinal": item.ordinal, "locator": item.locator,
                             "block_id": str(chunk.block_id), "original_ref": chunk.original_ref,
+                            "document_context": context,
                             **review_report(result, resolved, judged)})
 
         for block in parsed.blocks:

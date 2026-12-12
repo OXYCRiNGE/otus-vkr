@@ -142,5 +142,18 @@ class FactJudgeTest(unittest.TestCase):
         self.assertEqual(len(self.vlm.calls), 0)
 
 
+    def test_adr_context_review(self):
+        f = Fact(kind="EXPLAINS",source_ordinal=1,target=NodeRef(kind="Decision",key="ADR-123"))
+        r = EntityResolver([], [("p","ADR-123")])
+        quote = "Queue prevents blocking during long running jobs."
+        candidate = r.resolve("p",[AcceptedCandidate(f,quote,"adr_document_context")]).resolved[0]
+        result = self.judge.adr_text(candidate,quote,1,"ADR-123","ADR-123 - Async reports")
+        self.assertEqual(result.result.verdict,"SUPPORTED")
+        self.assertIn(quote,self.llm.calls[0][1]["content"])
+        result = self.judge.adr_text(candidate,quote,1,"ADR-124","ADR-124 - Other")
+        self.assertEqual(result.result.verdict,"UNCERTAIN")
+        self.assertEqual(len(self.llm.calls),1)
+
+
 if __name__ == "__main__":
     unittest.main()

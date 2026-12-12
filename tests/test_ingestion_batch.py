@@ -8,7 +8,9 @@ from app.ingestion.extraction import AcceptedCandidate, ExtractionResult
 from app.ingestion.resolution import EntityResolver, REPORTHUB_ALIASES
 from app.ingestion.judge import JudgedCandidate, JudgeOutput
 from app.ingestion.visual import VisualInput, VisualObservation, VisualResult
-from app.ingestion.batch import BatchBuilder, BatchError
+from app.ingestion.batch import BatchBuilder, BatchError, adr_identity
+from app.ingestion.contracts import normalize
+from app.ingestion.parsers import parse_source
 
 
 class BatchTest(unittest.TestCase):
@@ -89,6 +91,30 @@ class BatchTest(unittest.TestCase):
             self.verdict = "UNSUPPORTED"
             with self.assertRaises(BatchError):
                 self.builder.build(self.meta, self.source)
+
+
+    def test_registered_adr_context(self):
+        source = self.source.model_copy(update={"external_id":"ADR-123","filename":"ADR-123.md",
+            "content":b"# ADR-123 - Storage\n\nWe need durable results after restart."})
+        meta = self.meta.model_copy(update={"content_hash":source.content_hash})
+        self.builder.resolver = EntityResolver(REPORTHUB_ALIASES,[("reporthub","ADR-123")])
+        self.builder.extractor.extract.side_effect = lambda *a,**kw: ExtractionResult((),0)
+        self.builder.judge.adr_text.side_effect = lambda c,*a: JudgedCandidate(c,
+            JudgeOutput(verdict="SUPPORTED",reason="test reason"))
+        b = self.builder.build(meta,source)
+        self.assertEqual(len(b.graph.facts),1)
+        self.assertEqual(b.graph.facts[0].kind,"EXPLAINS")
+        self.assertEqual(b.graph.facts[0].target.key,"ADR-123")
+        self.assertTrue(all(c.text.startswith("Document ADR: ADR-123\n") for c in b.graph.chunks))
+        report = next(r for r in b.reports if r["review"])
+        self.assertEqual(report["review"][0]["quote"],"Section: ADR-123 - Storage\nWe need durable results after restart.")
+        self.assertEqual(report["document_context"]["identifier"],"ADR-123")
+
+    def test_mismatched_adr_title(self):
+        source = self.source.model_copy(update={"external_id":"ADR-123","filename":"ADR-123.md",
+            "content":b"# ADR-124 - Other\n\nReason"})
+        meta = self.meta.model_copy(update={"content_hash":source.content_hash})
+        self.assertIsNone(adr_identity(source,normalize(meta,parse_source(source))))
 
 
 if __name__ == "__main__":
