@@ -68,3 +68,19 @@ class RegistryRepository:
         except Exception as exc:
             # Never fall back to stale roles, or expose database error details.
             raise RegistryUnavailable() from exc
+
+
+    def lookup_document_id(self, identity, project, source_type, source_instance, external_id):
+        """Authorized exact source-qualified identity; absence is intentionally neutral."""
+        try:
+            with self._connection() as conn:
+                rows = conn.execute("""SELECT DISTINCT d.document_id
+                    FROM documents d JOIN authorized_document_versions v
+                      ON v.document_id=d.document_id AND v.project_id=d.project_id
+                    WHERE v.issuer=%s AND v.subject=%s AND v.project_id=%s
+                      AND d.source_type=%s AND d.source_instance=%s AND d.external_id=%s
+                    LIMIT 2""",(identity.issuer,identity.subject,project,
+                                 source_type,source_instance,external_id)).fetchall()
+            return rows[0][0] if len(rows)==1 else None
+        except Exception:
+            raise RegistryUnavailable() from None

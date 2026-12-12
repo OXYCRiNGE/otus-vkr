@@ -13,3 +13,7 @@ From infra:
     docker compose -f compose.yaml exec backend python -m app.ingestion.corpus_status
 
 Stop before bulk indexing if the restricted ADR ACL verification fails. Status checks READY and report presence for registered sources, not manifest completeness or independent storage readback; initial registered demo count should be 15. No new tests have been executed yet.
+
+## Observed initial indexing results
+
+4/4 corpus-indexing and 7/7 batch unit tests passed. ADR-017 published in 23.37 s (11 chunks, 12 evidence edges). Real-corpus post-JWT ACL verification passed for both roles and private explanation isolation. Remaining 13 sources: 76 chunks, 94 evidence edges, zero failures. Including prior architecture publication (4 chunks, 16 evidence edges), totals calculated from runs: 15 sources, 91 chunks and 122 evidence edges. Remaining 13 processing times sum to 152.74 s; plus ADR-017 = 176.11 s, excluding architecture. Final corpus_status output not yet supplied. No claim of complete semantic recall or full lifecycle implementation.

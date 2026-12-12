@@ -184,18 +184,21 @@ class GraphRepository:
 
     def lookup_entity(self, identity, project: str, ref: NodeRef):
         """Exact canonical lookup; alias resolution is a separate ingestion/search layer."""
-        if ref.kind not in ("Component", "Decision"):
-            raise ValueError("entity lookup expects Component or Decision")
+        if ref.kind not in LABELS:
+            raise ValueError("unsupported entity type")
         query = ("MATCH " + _pattern("n", ref, "node") +
                  " WHERE " + _visible("n") + " RETURN " + _projection("n") + " AS node LIMIT 1")
         rows = self._read(identity, project, lambda tx, p: [
             NodeRef.model_validate(r["node"]) for r in tx.run(query, **p, node=_params(ref))])
         return rows[0] if rows else None
 
-    def neighbors(self, identity, project: str, seed: NodeRef, limit: int = 50):
+    def neighbors(self, identity, project: str, seed: NodeRef, limit: int = 50, *, relation_types=None):
         """One authorized hop in either direction. No hidden intermediate traversal."""
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit outside 1..100")
+        types = set(TYPES if relation_types is None else relation_types)
+        if not types or not types <= TYPES:
+            raise ValueError("unsupported relationship filter")
         query = ("MATCH " + _pattern("seed", seed, "node") +
                  """ MATCH (seed)-[r]-(other)
                      MATCH (source:Chunk {chunk_id:r.source_chunk_id})
@@ -210,7 +213,7 @@ class GraphRepository:
                      ORDER BY evidence_id LIMIT $limit""")
         return self._read(identity, project, lambda tx, p: [
             GraphHop.model_validate(dict(r)) for r in tx.run(
-                query, **p, node=_params(seed), types=sorted(TYPES), limit=limit)])
+                query, **p, node=_params(seed), types=sorted(types), limit=limit)])
 
     def get_chunk(self, identity, project: str, chunk_id: str):
         ref = NodeRef(kind="Chunk", key=chunk_id)
