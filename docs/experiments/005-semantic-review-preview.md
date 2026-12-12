@@ -14,3 +14,7 @@ From infra:
 ## First observed run and consistency correction
 
 Operator run: 10/10 unit tests passed. Text: 2 SUPPORTED, 1 UNCERTAIN. Visual: 7 SUPPORTED, 1 UNSUPPORTED. All 4 expected architecture relations were supported and the false publishes_to control was UNSUPPORTED. Independent identity reviews contradicted supported relations (API Gateway and Report Service). Review each source's semantic relations first, derive matching endpoint identity only from SUPPORTED facts in the same source with matching original and canonical names and valid evidence. Other identities use a separate focused prompt. Derived results explicitly record method and supporting relation, not an independent model verdict. Shorten the requested review reason. New live verification is pending; no full corpus evaluation or publication yet.
+
+## Second observed run
+
+17/17 unit tests passed; ADR-019 sample 3/3 and architecture.png 8/8 supported; all 4 expected architecture relations; negative control UNSUPPORTED. Five direct review calls and six derived identity reviews instead of eleven calls, a 54.5% reduction excluding negative control. These are pilot results, not corpus-level accuracy.
