@@ -12,3 +12,7 @@ From infra:
     docker compose -f compose.yaml exec backend python -m app.ingestion.batch_smoke
 
 New tests and full-source smoke pending.
+
+## Observed results
+
+5/5 unit tests passed. ADR-019: 8 chunks and embeddings, 3 facts, 11 evidence edges. Architecture: 4 chunks and embeddings, 4 facts, 16 evidence edges, all 4 expected relations. No unresolved candidates. ADR-019 has no EXPLAINS link; ADR explanation association is still to be evaluated and fixed before GraphRAG acceptance.

@@ -135,6 +135,39 @@ class GraphRepository:
                     raise ValueError("invalid evidence endpoints")
         self._run(True, write)
 
+    def verify_version(self, batch: VersionGraph):
+        """Privileged exact readback of chunk and evidence metadata before activation."""
+        params = {"project": batch.project_id, "doc": str(batch.document_id),
+                  "version": batch.version}
+        roles = sorted(batch.allowed_roles)
+        def read(tx):
+            docs = list(tx.run("""MATCH (n:Document {project_id:$project,document_id:$doc,version:$version})
+                RETURN n.document_id AS id""", **params))
+            if len(docs) != 1:
+                raise ValueError("Document readback mismatch")
+            chunks = [dict(r) for r in tx.run("""MATCH (n:Chunk {project_id:$project,document_id:$doc,version:$version})
+                RETURN n.chunk_id AS id,n.text AS text,n.locator AS locator,
+                n.acl_revision AS revision,n.allowed_roles AS roles""", **params)]
+            expected = {batch.chunk_ref(c.ordinal).key: (c.text,c.locator,batch.acl_revision,roles)
+                        for c in batch.chunks}
+            actual = {r["id"]: (r["text"],r["locator"],r["revision"],r["roles"]) for r in chunks}
+            if len(chunks) != len(expected) or actual != expected:
+                raise ValueError("Chunk readback mismatch")
+            rows = [dict(r) for r in tx.run("""MATCH (a)-[r]->(b)
+                WHERE r.project_id=$project AND r.document_id=$doc AND r.version=$version
+                RETURN r.evidence_id AS id,type(r) AS kind,r.source_chunk_id AS source,
+                r.interaction_type AS interaction,r.acl_revision AS revision,r.allowed_roles AS roles,
+                a.project_id AS ap,b.project_id AS bp, """ + _projection("a") +
+                " AS start, " + _projection("b") + " AS end", **params)]
+            expected = {e.evidence_id: (e.kind,e.source_chunk_id,e.interaction_type,
+                        batch.acl_revision,roles,batch.project_id,batch.project_id,
+                        e.start.model_dump(),e.end.model_dump()) for e in batch.evidence()}
+            actual = {r["id"]: (r["kind"],r["source"],r["interaction"],r["revision"],r["roles"],
+                      r["ap"],r["bp"],r["start"],r["end"]) for r in rows}
+            if len(rows) != len(expected) or actual != expected:
+                raise ValueError("Evidence readback mismatch")
+        self._run(False, read)
+
     def purge_version(self, project: str, document_id, version: int):
         """Privileged cleanup after authoritative deactivation, not a user tool."""
         params = {"project": project, "doc": str(document_id), "version": version}

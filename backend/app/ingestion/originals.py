@@ -29,7 +29,7 @@ def read_original(root, registered: RegisteredSource):
         raise OriginalError("original unavailable") from exc
 
 
-def pending_sources(settings, project):
+def pending_sources(settings, project, *, retry=False):
     """Operator-only snapshot. Lifecycle must revalidate before actual indexing."""
     registry = SourceRegistry(settings)
     with registry._connection() as conn:
@@ -42,8 +42,8 @@ def pending_sources(settings, project):
             FROM documents d JOIN document_versions v ON v.document_id=d.document_id
             AND v.version=d.pending_version
             WHERE d.project_id=%s AND d.lifecycle_status='ACTIVE'
-              AND v.indexing_status='PENDING'
-            ORDER BY d.document_id""",(project,)).fetchall()
+              AND v.indexing_status=ANY(%s)
+            ORDER BY d.document_id""",(project,["PENDING","FAILED"] if retry else ["PENDING"])).fetchall()
     for p,doc,kind,instance,external,filename,revision,version,digest,pipeline,ref,roles in rows:
         if not roles or not external or pipeline!=PIPELINE_VERSION:
             raise OriginalError("unsupported pending source metadata")

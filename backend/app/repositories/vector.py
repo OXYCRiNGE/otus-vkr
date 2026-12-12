@@ -143,6 +143,43 @@ class VectorRepository:
             if result.get("status") != "completed":
                 raise VectorUnavailable("Upsert not completed")
 
+    def verify_version(self, batch: VersionGraph, embeddings):
+        """Privileged readback: exact point set, ACL, IDs and cosine-normalized vectors."""
+        expected = {batch.chunk_ref(c.ordinal).key: c.ordinal for c in batch.chunks}
+        seen = set()
+        offset = None
+        try:
+            while True:
+                body = {"filter": version_filter(batch.project_id,batch.document_id,batch.version),
+                        "limit":64,"with_payload":True,"with_vector":True}
+                if offset is not None:
+                    body["offset"] = offset
+                result = self._request("POST",self.collection+"/points/scroll",body)
+                for row in result["points"]:
+                    cid = str(row["id"])
+                    p = PointPayload.model_validate(row["payload"])
+                    if (cid not in expected or cid in seen or str(p.chunk_id) != cid
+                        or p.project_id != batch.project_id or p.document_id != batch.document_id
+                        or p.version != batch.version or p.acl_revision != batch.acl_revision
+                        or set(p.allowed_roles) != set(batch.allowed_roles)):
+                        raise ValueError("Point metadata mismatch")
+                    actual = checked_vector(row["vector"], self.dimension)
+                    wanted = checked_vector(embeddings[expected[cid]], self.dimension)
+                    a, b = math.hypot(*actual), math.hypot(*wanted)
+                    if abs(a-1.0) > 1e-4 or sum((x/a-y/b)**2 for x,y in zip(actual,wanted)) > 1e-6:
+                        raise ValueError("Vector readback mismatch")
+                    seen.add(cid)
+                next_offset = result["next_page_offset"]
+                if next_offset is None:
+                    break
+                if next_offset == offset or not result["points"] or len(seen) >= len(expected):
+                    raise ValueError("Unexpected scroll continuation")
+                offset = next_offset
+            if seen != set(expected):
+                raise ValueError("Missing points")
+        except Exception:
+            raise VectorUnavailable("Version readback mismatch") from None
+
     def purge_version(self, project, document_id, version):
         """Privileged cleanup after authoritative deactivation."""
         result = self._request("POST",self.collection+"/points/delete?wait=true",
