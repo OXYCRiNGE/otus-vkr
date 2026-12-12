@@ -26,7 +26,7 @@ services:
   download:
     image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.35.0}
     profiles: [download]
-    entrypoint: ["python", "/opt/dk-models/download.py"]
+    entrypoint: ["python3", "/opt/dk-models/download.py"]
     environment:
       HF_HOME: /root/.cache/huggingface
       HF_HUB_DISABLE_TELEMETRY: "1"
@@ -41,7 +41,7 @@ services:
     ports: ["127.0.0.1:8001:8000"]
     command:
       - --model
-      - cyankiwi/Qwen3.5-9B-AWQ-4bit
+      - cyankiwi/Qwen3.5-4B-AWQ-4bit
       - --served-model-name
       - dk-llm
       - --host
@@ -51,7 +51,7 @@ services:
       - --dtype
       - float16
       - --gpu-memory-utilization
-      - "${LLM_GPU_MEMORY_UTILIZATION:-0.90}"
+      - "${LLM_GPU_MEMORY_UTILIZATION:-0.52}"
       - --max-model-len
       - "${LLM_MAX_MODEL_LEN:-4096}"
       - --max-num-seqs
@@ -68,6 +68,8 @@ services:
       - '{"image":1,"video":0}'
       - --reasoning-parser
       - qwen3
+      - --max-num-batched-tokens
+      - "1024"
 
   embedding:
     <<: *runtime
@@ -83,7 +85,7 @@ services:
       - --dtype
       - float16
       - --gpu-memory-utilization
-      - "${EMBEDDING_GPU_MEMORY_UTILIZATION:-0.50}"
+      - "${EMBEDDING_GPU_MEMORY_UTILIZATION:-0.16}"
       - --max-model-len
       - "4096"
       - --max-num-seqs
@@ -107,17 +109,21 @@ services:
       - --dtype
       - float16
       - --gpu-memory-utilization
-      - "${RERANKER_GPU_MEMORY_UTILIZATION:-0.50}"
+      - "${RERANKER_GPU_MEMORY_UTILIZATION:-0.16}"
       - --max-model-len
-      - "4096"
+      - "1024"
       - --max-num-seqs
-      - "4"
+      - "1"
+      - --max-num-batched-tokens
+      - "1024"
       - --enforce-eager
       - --disable-prefix-caching
       - --hf-overrides
       - '{"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}'
       - --chat-template
       - /opt/dk-models/qwen3_reranker.jinja
+      - --kv-cache-memory-bytes
+      - "268435456"
 
 volumes:
   hf_cache: {}

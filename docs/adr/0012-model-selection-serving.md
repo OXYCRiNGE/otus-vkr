@@ -1,34 +1,95 @@
-# ADR-012 — Model selection and serving strategy (proposed; local experiment)
+# ADR-012 — Model Selection and Serving Strategy
+
+## Status
+
+Accepted for MVP — 2026-12-12.
 
 ## Context
-The platform requires local multimodal extraction, text generation, embeddings and reranking, with no external inference API. The existing application stack is independent from model serving.
+
+Система DevKnowledge AI требует локального выполнения текстового и мультимодального инференса, векторизации документов и переранжирования результатов поиска без передачи корпоративных данных во внешние inference API.
+
+Необходимо обеспечить совместную работу моделей на одной GPU с 12 ГБ VRAM.
 
 ## Decision
-Evaluate one Qwen3.5-9B multimodal model for LLM/VLM (separate client contracts), Qwen3-Embedding-0.6B with 768 dimensions and Qwen3-Reranker-0.6B. Compared with independent LLM/VLM servers this reduces model instances and potential memory duplication at the expense of workload isolation and independent tuning. vLLM provides continuous batching, paged cache management, HTTP APIs and metrics. Ollama is an alternative for development, not the selected serving target.
 
-Experimental artifact: cyankiwi/Qwen3.5-9B-AWQ-4bit (third-party compressed-tensors checkpoint, approximately 9.09 GB repository; validate provenance, actual quantization and vision quality before acceptance). Official Qwen pooling checkpoints. vLLM image v0.35.0, configurable for driver compatibility. Pin final image digest and model snapshot revisions after verification. No trust-remote-code flag. Model files are cached in a dedicated volume; provisioning is online, inference has HF/Transformers offline flags and telemetry opt-outs. These flags are NOT a network isolation guarantee. Lab ports bind to loopback, no API keys configured, synthetic inputs only. Production deployment must enforce network egress controls and backend-only access. No corpus mounted. No backend change in this increment.
+Использовать vLLM версии 0.35.0 в качестве единого inference runtime.
 
-Start with eager execution, one LLM sequence, context 4096, automatic KV-cache dtype, disabled prefix reuse and multimodal processor cache. This is a conservative bring-up profile, not measured throughput or proof of FP8 optimization. Evaluate FP8 KV cache and larger context after baseline; GPU memory and driver compatibility are not yet verified. Embedding and reranker use FP16 for initial GPU tests.
+| Role | Model | Precision |
+|---|---|---|
+| LLM | cyankiwi/Qwen3.5-4B-AWQ-4bit | INT4 AWQ |
+| VLM | cyankiwi/Qwen3.5-4B-AWQ-4bit | INT4 AWQ |
+| Embedding | Qwen/Qwen3-Embedding-0.6B | FP16 |
+| Reranker | Qwen/Qwen3-Reranker-0.6B | FP16 |
 
-## Local PowerShell procedure
-From repository root, cd infra. The file compose.models.yaml defines a separate Compose project (devknowledge-models); always specify -f explicitly. Do not change passwords or remove application volumes.
+LLM и VLM используют один экземпляр мультимодальной модели с отдельными клиентскими контрактами.
 
-1. Check GPU: nvidia-smi; wsl --status; docker run --rm --gpus all ubuntu nvidia-smi.
-2. Pull image: docker compose -f compose.models.yaml --profile llm pull llm.
-3. Download one checkpoint: docker compose -f compose.models.yaml run --rm download llm.
-4. Start: docker compose -f compose.models.yaml up -d llm.
-5. Inspect logs: docker compose -f compose.models.yaml logs -f llm.
-6. When server is ready: docker compose -f compose.models.yaml exec llm python /opt/dk-models/smoke.py llm.
-7. Stop llm before testing embedding; repeat download, up, logs, exec, stop for embedding and reranker. Do not run all three on an unmeasured GPU. Named cache persists after stop. Host ports 8001, 8002, 8003 respectively.
-8. Record GPU usage (nvidia-smi), snapshot hashes, actual model startup and smoke results. If OOM, inspect logs and memory before reducing context or enabling CPU offload. No deletion of weights or database volumes required.
+Размерность эмбедингов — 768.
 
-Smoke: synthetic text/structured JSON, red image as data URL, embeddings dimension 768, Russian rerank ranking. Real hardware execution and accuracy checks pending. Backend connection, air-gapped network enforcement, metrics integration and full lifecycle remain separate tasks.
+Первоначально рассматривалась Qwen3.5-9B AWQ, однако при экспериментальном развёртывании модель не смогла инициализировать KV Cache в доступном бюджете видеопамяти. Для MVP выбрана Qwen3.5-4B AWQ.
+
+### Runtime Configuration
+
+| Parameter | LLM/VLM | Embedding | Reranker |
+|---|---:|---:|---:|
+| GPU memory utilization | 0.52 | 0.16 | 0.16 |
+| Max model length | 4096 | 4096 | 1024 |
+| Max num sequences | 1 | 4 | 1 |
+| Max batched tokens | 1024 | Default | 1024 |
+| KV Cache memory | Auto | Auto | 256 MiB |
+| CPU offloading | 0 | 0 | 0 |
+| Host port | 8001 | 8002 | 8003 |
+
+Для Reranker применяется явное выделение памяти KV Cache, поскольку автоматическое профилирование при совместном запуске моделей завершалось ошибкой.
+
+### Deployment and Security
+
+Модели развёртываются в отдельном Docker Compose project — devknowledge-models.
+
+Веса хранятся в выделенном Docker volume. Скачивание выполняется отдельно от инференса. При инференсе используются offline-флаги Hugging Face и Transformers, а также отключение телеметрии.
+
+Offline-флаги не заменяют сетевую изоляцию. При интеграции с backend необходимо обеспечить внутренний сетевой доступ и ограничение исходящих соединений.
+
+В экспериментальной конфигурации порты доступны только через loopback-интерфейс хоста. Используются синтетические документы.
+
+Для воспроизводимости релизной конфигурации необходимо зафиксировать digest Docker-образа и ревизии чекпойнтов. AWQ-чекпойнт распространяется сторонним автором и требует проверки происхождения.
+
+## Alternatives
+
+- Qwen3.5-9B AWQ — отклонена для текущей аппаратной конфигурации из-за недостаточного бюджета VRAM.
+- Отдельные LLM и VLM — увеличивают потребление вычислительных ресурсов.
+- Ollama — допустимый инструмент локальной разработки, но не выбранный inference runtime.
+- CPU inference и CPU offloading — резервные варианты при недостатке VRAM.
+
+## Consequences
+
+### Positive
+
+- Локальное выполнение всех AI-операций.
+- Совместная работа трёх inference-серверов на одной GPU.
+- Поддержка мультимодальности и Structured Output.
+- Снижение требований к видеопамяти благодаря квантованию.
+- HTTP API для интеграции с backend.
+- Возможность сбора метрик vLLM.
+
+### Negative
+
+- Ограниченный размер контекста.
+- Потенциальное снижение качества относительно модели 9B.
+- Общая GPU для нескольких inference-серверов.
+- Необходимость проверки извлечённых сущностей, отношений и ссылок на источники.
+- Стабильность под параллельной нагрузкой пока не подтверждена.
+
+## Validation
+
+Все модели прошли индивидуальные smoke-тесты и повторные функциональные тесты при совместном запуске.
+
+Сквозное тестирование мультимодального RAG выполнено на документах ReportHub. Подтверждена возможность объединения информации из архитектурной схемы и текстовых документов.
+
+Результаты экспериментов: ../experiments/001-vllm-benchmark.md.
 
 ## References
-- https://docs.docker.com/desktop/features/gpu/
-- https://docs.vllm.ai/en/stable/deployment/docker/
-- https://huggingface.co/cyankiwi/Qwen3.5-9B-AWQ-4bit
+
+- https://docs.vllm.ai/
+- https://huggingface.co/cyankiwi/Qwen3.5-4B-AWQ-4bit
 - https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
 - https://huggingface.co/Qwen/Qwen3-Reranker-0.6B
-- https://docs.vllm.ai/en/stable/examples/pooling/score/
-- https://docs.vllm.ai/en/stable/models/pooling_models/embed/
