@@ -21,6 +21,7 @@ x-runtime: &runtime
             count: 1
             capabilities: [gpu]
   restart: "no"
+  networks: [default, inference]
 
 services:
   download:
@@ -124,6 +125,12 @@ services:
       - /opt/dk-models/qwen3_reranker.jinja
       - --kv-cache-memory-bytes
       - "268435456"
+
+networks:
+  default: {}
+  inference:
+    external: true
+    name: devknowledge_inference
 
 volumes:
   hf_cache: {}

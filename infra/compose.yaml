@@ -31,7 +31,7 @@ services:
       - neo4j
       - qdrant
       - keycloak
-    networks: [entry, data]
+    networks: [entry, data, inference]
     volumes:
       - originals_data:/app/originals
     healthcheck:
@@ -104,6 +104,9 @@ networks:
     internal: true
   identity_db:
     internal: true
+  inference:
+    external: true
+    name: devknowledge_inference
 volumes:
   postgres_data: {}
   keycloak_db_data: {}
