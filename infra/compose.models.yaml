@@ -1,0 +1,123 @@
+# Independent local model lab. No application databases or credentials.
+name: devknowledge-models
+x-runtime: &runtime
+  image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.35.0}
+  shm_size: 2gb
+  volumes:
+    - hf_cache:/root/.cache/huggingface
+    - ./models:/opt/dk-models:ro
+  environment:
+    HF_HOME: /root/.cache/huggingface
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
+    HF_HUB_DISABLE_TELEMETRY: "1"
+    VLLM_NO_USAGE_STATS: "1"
+    DO_NOT_TRACK: "1"
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+  restart: "no"
+
+services:
+  download:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.35.0}
+    profiles: [download]
+    entrypoint: ["python", "/opt/dk-models/download.py"]
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+      - ./models:/opt/dk-models:ro
+
+  llm:
+    <<: *runtime
+    profiles: [llm]
+    ports: ["127.0.0.1:8001:8000"]
+    command:
+      - --model
+      - cyankiwi/Qwen3.5-9B-AWQ-4bit
+      - --served-model-name
+      - dk-llm
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "${LLM_GPU_MEMORY_UTILIZATION:-0.90}"
+      - --max-model-len
+      - "${LLM_MAX_MODEL_LEN:-4096}"
+      - --max-num-seqs
+      - "1"
+      - --enforce-eager
+      - --cpu-offload-gb
+      - "${LLM_CPU_OFFLOAD_GB:-0}"
+      - --kv-cache-dtype
+      - "${LLM_KV_CACHE_DTYPE:-auto}"
+      - --disable-prefix-caching
+      - --mm-processor-cache-gb
+      - "0"
+      - --limit-mm-per-prompt
+      - '{"image":1,"video":0}'
+      - --reasoning-parser
+      - qwen3
+
+  embedding:
+    <<: *runtime
+    profiles: [embedding]
+    ports: ["127.0.0.1:8002:8000"]
+    command:
+      - --model
+      - Qwen/Qwen3-Embedding-0.6B
+      - --served-model-name
+      - dk-embedding
+      - --runner
+      - pooling
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "${EMBEDDING_GPU_MEMORY_UTILIZATION:-0.50}"
+      - --max-model-len
+      - "4096"
+      - --max-num-seqs
+      - "4"
+      - --enforce-eager
+      - --disable-prefix-caching
+      - --hf-overrides
+      - '{"is_matryoshka":true,"matryoshka_dimensions":[768,1024]}'
+
+  reranker:
+    <<: *runtime
+    profiles: [reranker]
+    ports: ["127.0.0.1:8003:8000"]
+    command:
+      - --model
+      - Qwen/Qwen3-Reranker-0.6B
+      - --served-model-name
+      - dk-reranker
+      - --runner
+      - pooling
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "${RERANKER_GPU_MEMORY_UTILIZATION:-0.50}"
+      - --max-model-len
+      - "4096"
+      - --max-num-seqs
+      - "4"
+      - --enforce-eager
+      - --disable-prefix-caching
+      - --hf-overrides
+      - '{"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}'
+      - --chat-template
+      - /opt/dk-models/qwen3_reranker.jinja
+
+volumes:
+  hf_cache: {}
