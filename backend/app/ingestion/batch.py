@@ -84,6 +84,18 @@ def adr_identity(source, parsed):
     return identifier, first.location, title
 
 
+def contextual_explanation_allowed(chunk):
+    """Precision-first: explicit consequences sections are not auto-promoted.
+    Their text remains searchable. Other explicit extracted facts are unaffected.
+    This conservative MVP policy can omit a genuine rationale in that section.
+    """
+    if chunk.kind not in ("text", "table"):
+        return False
+    first = chunk.text.splitlines()[0].strip().casefold().rstrip(":")
+    return first not in ("section: последствия", "section: consequences",
+                         "section: результаты", "section: outcomes")
+
+
 class BatchBuilder:
     def __init__(self, models, resolver, dimension=768):
         self.models = models
@@ -123,7 +135,7 @@ class BatchBuilder:
                                   locator=original.locator)
                 context = {"identifier": adr[0], "title_locator": adr[1],
                            "title": adr[2], "prefix": prefix}
-                if chunk.kind in ("text", "table"):
+                if contextual_explanation_allowed(chunk):
                     candidate = AcceptedCandidate(
                         Fact(kind="EXPLAINS", source_ordinal=item.ordinal,
                              target=NodeRef(kind="Decision", key=adr[0])),

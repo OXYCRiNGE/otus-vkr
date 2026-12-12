@@ -13,3 +13,7 @@ From infra:
     docker compose -f compose.yaml exec backend python -m app.ingestion.adr_smoke
 
 The first verification expects architecture.png active. ADR preview expects ADR-017 and ADR-019 still pending. Neither script publishes. Review actual explanations before publishing ADR-017; then use verify_demo --require-adr. All new tests pending. This does not certify full corpus quality, full lifecycle or end-to-end GraphRAG authorization.
+
+## Observed results
+
+Operator confirmed tests passed. ADR-017: 11 chunks, one EXPLAINS pointing to the 95-second duration versus 30-second HTTP timeout rationale (page 1, block 4). ADR-019: 8 chunks, 4 facts, one contextual EXPLAINS in the consequences section; this is a questionable semantic classification (implementation consequence rather than rationale). A conservative policy now skips automatic contextual EXPLAINS proposals for explicitly labeled consequences/outcomes sections, retaining all original text. This can omit legitimate rationale from those sections. New policy not yet live-tested.

@@ -1,5 +1,7 @@
 """Explicitly publish one initial registered ReportHub source."""
 import argparse
+from collections import Counter
+from time import perf_counter
 from app.config import get_settings
 from app.models import ModelClients
 from app.ingestion.originals import pending_sources
@@ -20,24 +22,61 @@ def decision_inventory(settings):
     return [(p,i) for p,i,n in rows if n in (i+".pdf",i+".md",i+".docx")]
 
 
+def publish_sources(sources, builder, publisher):
+    """Sequential initial indexing; continue after per-document failures."""
+    counts = Counter()
+    for registered, source in sources:
+        started = perf_counter()
+        print("INDEXING:", source.filename, flush=True)
+        try:
+            prepared = builder.build(registered, source)
+            # Demo acceptance gate, not extraction logic or a fabricated fact.
+            if source.external_id == "ADR-017" and not any(
+                f.kind == "EXPLAINS" and f.target.key == "ADR-017"
+                for f in prepared.graph.facts
+            ):
+                raise PublicationError("Required demo explanation absent")
+            publisher.publish(registered, source, prepared)
+        except Exception as exc:
+            # Do not leak source text, database errors or model response content.
+            counts["failed"] += 1
+            print("FAILED:", source.filename, type(exc).__name__, flush=True)
+            continue
+        counts["published"] += 1
+        counts["chunks"] += len(prepared.graph.chunks)
+        counts["evidence"] += len(prepared.graph.evidence())
+        print("Published READY:", source.filename, "version:", registered.version,
+              "chunks:", len(prepared.graph.chunks), "evidence:", len(prepared.graph.evidence()),
+              "seconds:", round(perf_counter()-started,2), flush=True)
+    return counts
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source",required=True,help="Exact registered filename")
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--source",help="Exact registered filename")
+    selection.add_argument("--all",action="store_true",help="All remaining pending/failed demo sources")
     parser.add_argument("--apply",action="store_true",required=True)
     args = parser.parse_args()
     settings = get_settings()
-    sources = [(r,s) for r,s in pending_sources(settings,"reporthub",retry=True)
-               if s.filename == args.source]
-    if len(sources) != 1:
-        raise PublicationError("Expected exactly one pending/failed source; no write performed")
-    registered, source = sources[0]
+    sources = list(pending_sources(settings,"reporthub",retry=True))
+    if args.source:
+        sources = [(r,s) for r,s in sources if s.filename == args.source]
+        if len(sources) != 1:
+            raise PublicationError("Expected exactly one pending/failed source; no write performed")
+    if not sources:
+        print("No pending/failed sources; no write performed")
+        return
+    # Critical restricted reasoning source first, then stable filename order.
+    sources.sort(key=lambda row: (row[1].external_id != "ADR-017", row[1].filename,
+                                  str(row[0].document_id)))
     resolver = EntityResolver(REPORTHUB_ALIASES,decision_inventory(settings))
     builder = BatchBuilder(ModelClients.from_settings(settings),resolver,settings.embedding_dimension)
-    prepared = builder.build(registered,source)
-    print("Prepared:",source.filename,"chunks:",len(prepared.graph.chunks),
-          "evidence:",len(prepared.graph.evidence()),flush=True)
-    Publisher(settings).publish(registered,source,prepared)
-    print("Published READY:",source.filename,"version:",registered.version)
+    counts = publish_sources(sources,builder,Publisher(settings))
+    print("SUMMARY:", "published",counts["published"],"failed",counts["failed"],
+          "chunks",counts["chunks"],"evidence",counts["evidence"])
+    if counts["failed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
