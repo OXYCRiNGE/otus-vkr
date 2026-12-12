@@ -4,7 +4,7 @@ from app.graph_models import Fact, NodeRef
 from app.ingestion.extraction import AcceptedCandidate
 from app.ingestion.resolution import EntityResolver, REPORTHUB_ALIASES
 from app.ingestion.visual import VisualInput, VisualObservation, VisualResult
-from app.ingestion.judge import FactJudge, JudgeOutput
+from app.ingestion.judge import FactJudge, JudgeOutput, IDENTITY_SYSTEM
 from app.models.transport import ModelUnavailable
 
 
@@ -91,6 +91,55 @@ class FactJudgeTest(unittest.TestCase):
     def test_schema_verdict(self):
         with self.assertRaises(ValueError):
             JudgeOutput(verdict="YES", reason="not allowed")
+
+
+    def mention(self, name="ReportService", ordinal=1, evidence=None):
+        f = Fact(kind="MENTIONS", source_ordinal=ordinal,
+                 target=NodeRef(kind="Component", key=name))
+        r = EntityResolver(REPORTHUB_ALIASES, [])
+        return r.resolve("reporthub", [AcceptedCandidate(f, evidence or name)]).resolved[0]
+
+    def test_identity_from_supported_relation(self):
+        rows = self.judge.review_text([self.mention(), self.candidate,
+                                      self.mention("PostgreSQL")], TEXT, 1)
+        self.assertEqual([r.result.verdict for r in rows], ["SUPPORTED"] * 3)
+        self.assertEqual([r.method for r in rows], ["entailed_identity", "model", "entailed_identity"])
+        self.assertEqual(len(self.llm.calls), 1)
+        self.assertIs(rows[0].supporting_relation, self.candidate)
+
+    def test_no_derivation_from_uncertain_relation(self):
+        self.llm.verdict = "UNCERTAIN"
+        rows = self.judge.review_text([self.candidate, self.mention()], TEXT, 1)
+        self.assertEqual([r.result.verdict for r in rows], ["UNCERTAIN"] * 2)
+        self.assertEqual(len(self.llm.calls), 2)
+        self.assertEqual(self.llm.calls[1][0]["content"], IDENTITY_SYSTEM)
+
+    def test_no_cross_ordinal_derivation(self):
+        rows = self.judge.review_text([self.candidate, self.mention(ordinal=2)], TEXT, 1)
+        self.assertEqual(rows[1].result.verdict, "UNCERTAIN")
+        self.assertIsNone(rows[1].supporting_relation)
+
+    def test_no_derivation_for_missing_quote(self):
+        rows = self.judge.review_text([self.candidate, self.mention(evidence="not present")], TEXT, 1)
+        self.assertEqual(rows[1].result.verdict, "UNCERTAIN")
+
+    def test_alias_requires_own_review(self):
+        text = TEXT + ". Report Service"
+        rows = self.judge.review_text([self.candidate, self.mention("Report Service")], text, 1)
+        self.assertEqual(rows[1].method, "model")
+        self.assertEqual(len(self.llm.calls), 2)
+
+    def test_image_identity_reuse(self):
+        rows = self.judge.review_image([self.mention(), self.candidate],
+                                       self.image, self.obs, 1)
+        self.assertEqual(rows[0].method, "entailed_identity")
+        self.assertEqual(len(self.vlm.calls), 1)
+
+    def test_mismatched_image_no_derived_identity(self):
+        obs = self.obs.model_copy(update={"image_sha256": "different"})
+        rows = self.judge.review_image([self.candidate, self.mention()], self.image, obs, 1)
+        self.assertEqual([r.result.verdict for r in rows], ["UNCERTAIN"] * 2)
+        self.assertEqual(len(self.vlm.calls), 0)
 
 
 if __name__ == "__main__":

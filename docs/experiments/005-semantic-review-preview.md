@@ -10,3 +10,7 @@ From infra:
     python -m unittest discover -s ../tests -p test_fact_judge.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.ingestion.judge_smoke
+
+## First observed run and consistency correction
+
+Operator run: 10/10 unit tests passed. Text: 2 SUPPORTED, 1 UNCERTAIN. Visual: 7 SUPPORTED, 1 UNSUPPORTED. All 4 expected architecture relations were supported and the false publishes_to control was UNSUPPORTED. Independent identity reviews contradicted supported relations (API Gateway and Report Service). Review each source's semantic relations first, derive matching endpoint identity only from SUPPORTED facts in the same source with matching original and canonical names and valid evidence. Other identities use a separate focused prompt. Derived results explicitly record method and supporting relation, not an independent model verdict. Shorten the requested review reason. New live verification is pending; no full corpus evaluation or publication yet.
