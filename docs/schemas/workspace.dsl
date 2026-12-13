@@ -14,7 +14,7 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
                 keycloak = container "Identity Provider" "OIDC Authorization Code + PKCE S256; токены и учётные записи." "Keycloak 26.8.2" "Access"
             }
             group "Control Plane" {
-                backend = container "Query Backend" "Read-only HTTP API, JWT, ACL, LangGraph, retrieval и граница ответа." "Python 3.12 / FastAPI" "Control" {
+                backend = container "Backend" "Read-only HTTP API, JWT, ACL, LangGraph, retrieval, обработка и публикация документов." "Python 3.12 / FastAPI" "Control" {
                     api = component "API Routers" "GET me/projects/access; POST query; validation 384 UTF-8 bytes." "app.api.* / FastAPI" "Control"
                     authentication = component "AuthenticationAdapter" "JWKS, RS256, issuer, audience, expiry, Bearer; identity issuer/sub." "app.security.authentication / PyJWT" "Access"
                     authorization = component "AuthorizationService" "current_scope, require_version; актуальные роли, ACL, версии; fail closed." "app.security.authorization" "Control"
@@ -22,16 +22,12 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
                     agent = component "EvidenceAgent" "Планирование, assessment, выбор evidence, verify, coverage, до 2 follow-ups." "app.agent.workflow / LangGraph" "Control"
                     retrieval = component "RetrievalService" "ACL prefilter, lookup, bounded BFS, dedup, rerank, контекст 2560 bytes." "app.retrieval.search" "Control"
                     repositories = component "Repositories" "Registry, graph, vector: параметризованные запросы и проверки доступа." "app.repositories.*" "Control"
-                    models = component "ModelClients" "LLM, VLM, embedding, reranker; фиксированные маршруты; локальный inference." "app.models.* / HTTPX" "Control"
-                    telemetry = component "Telemetry Adapter" "Query middleware, фиксированные labels/spans, без промптов/ответов." "app.telemetry / OTel SDK" "Observability"
-                }
-                bootstrap = container "Ingestion / Bootstrap CLI" "Миграции, регистрация, мультимодальная подготовка, публикация; доверенный оператор." "Python 3.12 / one-shot job" "Control" {
-                    boot = component "Bootstrap Orchestration" "Миграции, реальные IAM subject, advisory lock, seed/registered/complete markers." "infra/demo/bootstrap.py" "Control"
+                    models = component "ModelClients" "LLM, VLM, embedding, reranker; фиксированные маршруты; локальный inference для запросов и ingestion." "app.models.* / HTTPX" "Control"
+                    telemetry = component "Telemetry Adapter" "Query middleware и стадии ingestion; фиксированные labels/spans, без закрытого содержимого." "app.telemetry / OTel SDK" "Observability"
+                    ingestion = component "Ingestion Pipeline" "Доверенный операторский CLI: регистрация, подготовка и публикация документов; без пользовательского HTTP API." "app.ingestion.demo / publish_demo" "Control"
                     register = component "SourceRegistry" "Регистрация версий и сохранение оригиналов." "app.ingestion.registration" "Control"
                     batch = component "BatchBuilder" "Парсинг PDF/DOCX/PNG/MD/JSON, chunking, VLM, extraction, resolution, judge, embeddings." "app.ingestion.batch" "Control"
                     publisher = component "Publisher" "Граф, векторы, отчёт; переключение active_version после успешной публикации." "app.ingestion.publication" "Control"
-                    ingmodels = component "ModelClients" "Локальные VLM/LLM и embedding при подготовке." "app.models.*" "Control"
-                    ingtelemetry = component "Ingestion Telemetry" "Стадии, результаты публикации, preview отдельно." "app.telemetry" "Observability"
                 }
             }
             group "Data Plane" {
@@ -77,28 +73,21 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
         platform -> erp "Будущая интеграция" "API" "Target"
         developer -> frontend "Чат и источники" "HTTP loopback"
         employee -> frontend "Чат и источники" "HTTP loopback"
-        operator -> bootstrap "Запускает CLI" "Docker Compose"
-        files -> bootstrap "Локальные файлы" "Read-only mount"
+        operator -> backend "Запускает обработку документов" "Доверенный CLI"
+        files -> backend "Передаёт локальные документы" "Filesystem"
         frontend -> keycloak "Вход через браузер" "OIDC / PKCE"
         frontend -> backend "Запросы с Bearer" "HTTP / reverse proxy"
         backend -> keycloak "JWKS" "HTTP"
         keycloak -> identityDb "Учётные записи" "JDBC"
         operator -> keycloak "IAM admin" "HTTP loopback"
-        bootstrap -> keycloak "Читает реальные subject" "Admin API"
-        backend -> registry "Роли, ACL, версии, ссылки" "SQL"
-        backend -> graph "Разрешённые чанки и пути" "Bolt"
-        backend -> vectors "Поиск с ACL prefilter" "HTTP"
-        backend -> llm "Проверенный контекст" "HTTP"
-        backend -> embedding "Вектор запроса" "HTTP"
+        backend -> registry "Роли, ACL, версии, регистрация и публикация" "SQL"
+        backend -> graph "Разрешённые чанки и пути; запись графа" "Bolt"
+        backend -> vectors "Поиск с ACL prefilter; запись векторов" "HTTP"
+        backend -> llm "Проверенный контекст; VLM, extraction, judge" "HTTP"
+        backend -> embedding "Векторы запросов и чанков" "HTTP"
         backend -> reranker "Разрешённые кандидаты" "HTTP"
         backend -> collector "Безопасные метрики и traces" "OTLP/HTTP"
-        bootstrap -> registry "Регистрация и публикация" "SQL"
-        bootstrap -> graph "Пишет граф и provenance" "Bolt"
-        bootstrap -> vectors "Пишет эмбеддинги" "HTTP"
-        bootstrap -> originals "Читает/пишет оригиналы" "Filesystem"
-        bootstrap -> llm "VLM, extraction, judge" "HTTP"
-        bootstrap -> embedding "Векторы чанков" "HTTP"
-        bootstrap -> collector "Стадии ingestion" "OTLP/HTTP"
+        backend -> originals "Читает/пишет оригиналы" "Filesystem"
         collector -> jaeger "Трассы" "OTLP"
         prometheus -> collector "Scrape метрик" "HTTP"
         prometheus -> llm "Scrape /metrics" "HTTP"
@@ -135,27 +124,22 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
         authorization -> telemetry "ACL metrics"
         models -> telemetry "Model metrics"
         telemetry -> collector "OTLP" "HTTP"
-        operator -> boot "Доверенный запуск" "CLI"
-        files -> boot "Manifest и файлы" "Filesystem"
-        boot -> registry "Миграции, seed, markers" "SQL"
-        boot -> keycloak "Получает subject" "Admin API"
-        boot -> register "Регистрирует"
-        boot -> batch "Готовит"
-        boot -> publisher "Публикует"
+        operator -> ingestion "Операторская обработка" "CLI"
+        files -> ingestion "Manifest и файлы" "Filesystem"
+        ingestion -> register "Регистрирует"
+        ingestion -> batch "Готовит"
+        ingestion -> publisher "Публикует"
         register -> registry "Версии" "SQL"
         register -> originals "Оригиналы" "Filesystem"
         batch -> originals "Читает через CLI"
-        batch -> ingmodels "Extraction / judge / embedding"
+        batch -> models "Extraction / judge / embedding"
         batch -> publisher "PreparedBatch"
         publisher -> registry "Active version" "SQL"
         publisher -> graph "VersionGraph" "Bolt"
         publisher -> vectors "Embeddings" "HTTP"
         publisher -> originals "Отчёт обработки" "Filesystem"
-        ingmodels -> llm "LLM / VLM" "HTTP"
-        ingmodels -> embedding "Embeddings" "HTTP"
-        batch -> ingtelemetry "Stage metrics"
-        publisher -> ingtelemetry "Publication metrics"
-        ingtelemetry -> collector "OTLP" "HTTP"
+        batch -> telemetry "Stage metrics"
+        publisher -> telemetry "Publication metrics"
         codeQuery -> codeAgent "run"
         codeAgent -> codeState "StateGraph"
         codeAgent -> codeNodes "Регистрирует"
@@ -189,8 +173,8 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
             autoLayout lr
             title "C4 L1 — System Context"
         }
-        container platform "C4_L2_Container" "Фактический MVP: Nginx в frontend; отдельный one-shot CLI; Control Plane / Data Plane." {
-            include developer employee operator files frontend keycloak identityDb backend bootstrap registry graph vectors originals llm embedding reranker collector jaeger prometheus grafana
+        container platform "C4_L2_Container" "Логическая архитектура MVP: Backend объединяет GraphRAG и ingestion; Control Plane / Data Plane." {
+            include developer employee operator files frontend keycloak identityDb backend registry graph vectors originals llm embedding reranker collector jaeger prometheus grafana
             autoLayout lr
             title "C4 L2 — Containers"
         }
@@ -199,10 +183,10 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
             autoLayout lr
             title "C4 L3 — Query Backend"
         }
-        component bootstrap "C4_L3_Ingestion" "Операторская CLI-подготовка и публикация; нет пользовательского ingestion API." {
-            include operator files keycloak boot register batch publisher ingmodels ingtelemetry registry originals graph vectors llm embedding collector
+        component backend "C4_L3_Ingestion" "Операторская CLI-подготовка и публикация; нет пользовательского ingestion API." {
+            include operator files ingestion register batch publisher models telemetry registry originals graph vectors llm embedding collector
             autoLayout lr
-            title "C4 L3 — Ingestion / Bootstrap"
+            title "C4 L3 — Ingestion Pipeline"
         }
         custom "C4_L4_Code" {
             include codeQuery codeResult codeAgent codeState codeGuard codeNodes codeSearch codeContracts codeLLM codeRetrieval
