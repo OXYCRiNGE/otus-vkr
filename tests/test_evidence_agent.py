@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 from unittest.mock import Mock
 from uuid import uuid4
-from app.agent.workflow import EvidenceAgent, Plan, Assessment, Verification
+from app.agent.workflow import EvidenceAgent, Plan, Draft, EvidenceSelection, SearchDecision, Verification
 from app.graph_models import StoredChunk, NodeRef, GraphHop
 from app.retrieval.search import Candidate, RetrievalResult, SearchLimits
 from app.security.access_scope import AccessScope, AuthorizedVersion
@@ -33,19 +33,23 @@ class EvidenceAgentTest(unittest.TestCase):
         return RetrievalResult(chunks,chunks,0,0,self.scope)
 
     def action(self,action,query="",targets=None):
-        return Assessment(draft_answer="Supported answer" if action=="sufficient" else "",
-            support=[{"evidence":1}] if action=="sufficient" else [],
-            missing_information="" if action=="sufficient" else "More information needed",
-            next_action=action,query=query,search_targets=targets or [])
+        return SearchDecision(next_action=action,query=query,search_targets=targets or [])
+
+    def success(self,ids=(1,)):
+        return [Draft(draft_answer="Supported answer"),
+                EvidenceSelection(evidence_ids=list(ids)),self.verified]
+
+    def missing(self,action="insufficient",query="",targets=None):
+        return [Draft(draft_answer=""),self.action(action,query,targets)]
 
     def run_agent(self):
         return self.agent.run("identity","project","why?")
 
     def test_sufficient(self):
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.success()]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
-        self.assertEqual(result.trace,("plan","initial_hybrid","assess","verify"))
+        self.assertEqual(result.trace,("plan","initial_hybrid","assess","select_evidence","verify"))
         self.assertTrue(self.r.retrieve.call_args.kwargs["graph_enabled"])
 
     def explanation(self, doc=None):
@@ -60,7 +64,7 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_assessment_receives_graph_and_original_text(self):
         self.r.retrieve.return_value=self.result(self.explanation())
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.success()]
         result=self.run_agent()
         packet=json.loads(self.llm.structured.call_args.args[0][1]["content"])
         excerpt=packet["excerpts"][0]
@@ -71,7 +75,7 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_unauthorized_graph_never_reaches_assessment(self):
         self.r.retrieve.return_value=self.result(self.explanation(uuid4()))
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.success()]
         with self.assertRaises(AccessDenied):
             self.run_agent()
         self.assertEqual(self.llm.structured.call_count,1)
@@ -79,8 +83,8 @@ class EvidenceAgentTest(unittest.TestCase):
     def test_followup_can_add_graph_without_new_chunk(self):
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.explanation())]
         self.r.reranker.rerank.return_value=[RankedPassage(0,.9)]
-        self.llm.structured.side_effect=[self.p,self.action("graph_search",targets=[
-            {"entity_type":"Component","identifier":"Example Service"}]),self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.missing("graph_search",targets=[
+            {"entity_type":"Component","identifier":"Example Service"}]),*self.success()]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
         self.assertEqual(result.followups,1)
@@ -88,15 +92,13 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertTrue(result.context[0].paths)
 
     def test_sufficient_rejects_duplicate_reference(self):
-        support=self.action("sufficient").support
-        assessment=self.action("sufficient").model_copy(update={"support":support*2})
-        self.llm.structured.side_effect=[self.p,assessment]
+        self.llm.structured.side_effect=[self.p,*self.success((1,1))]
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
-        self.assertEqual(self.llm.structured.call_count,2)
+        self.assertEqual(self.llm.structured.call_count,3)
 
     def test_verifier_receives_only_cited_original_sources(self):
         self.r.retrieve.return_value=self.result(self.c,self.other)
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.success()]
         self.assertTrue(self.run_agent().sufficient)
         packet=json.loads(self.llm.structured.call_args.args[0][1]["content"])
         self.assertEqual(packet["excerpts"],[{"evidence":1,"text":"Evidence"}])
@@ -105,21 +107,22 @@ class EvidenceAgentTest(unittest.TestCase):
     def test_verifier_rejects_incomplete_or_unsupported(self):
         for verdict in ("incomplete","unsupported"):
             with self.subTest(verdict=verdict):
-                self.llm.structured.side_effect=[self.p,self.action("sufficient"),
-                    Verification(reason="Draft does not answer question",verdict=verdict)]
+                self.llm.structured.side_effect=[self.p,*self.success()[:2],
+                    Verification(reason="Draft does not answer question",verdict=verdict),
+                    self.action("insufficient")]
                 result=self.run_agent()
                 self.assertFalse(result.sufficient)
                 self.assertEqual(result.stop_reason,"insufficient")
 
     def test_verification_failure_is_not_sufficient(self):
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),ModelResponseError()]
+        self.llm.structured.side_effect=[self.p,*self.success()[:2],ModelResponseError()]
         self.assertEqual(self.run_agent().stop_reason,"verification_failed")
 
     def test_scope_change_during_verification(self):
         def changed(*args,**kwargs):
             self.r.recheck.side_effect=AccessDenied()
             return self.verified
-        answers=iter([self.p,self.action("sufficient")])
+        answers=iter([self.p,*self.success()[:2]])
         def respond(*args,**kwargs):
             try:
                 return next(answers)
@@ -130,27 +133,69 @@ class EvidenceAgentTest(unittest.TestCase):
             self.run_agent()
 
     def test_sufficient_requires_valid_evidence_id(self):
-        assessment=self.action("sufficient").model_copy(update={
-            "support":[self.action("sufficient").support[0].model_copy(update={"evidence":2})]})
-        self.llm.structured.side_effect=[self.p,assessment]
+        self.llm.structured.side_effect=[self.p,*self.success((2,))]
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
 
-    def test_sufficient_requires_complete_draft(self):
-        for update in ({"draft_answer":""},{"support":[]},{"missing_information":"Missing cause"}):
-            with self.subTest(update=update):
-                self.llm.structured.side_effect=[self.p,self.action("sufficient").model_copy(update=update)]
-                self.assertFalse(self.run_agent().sufficient)
+    def test_empty_draft_routes_to_refinement(self):
+        self.llm.structured.side_effect=[self.p,*self.missing()]
+        result=self.run_agent()
+        self.assertFalse(result.sufficient)
+        self.assertEqual(result.trace,("plan","initial_hybrid","assess","refine"))
+        self.assertEqual(result.stop_reason,"insufficient")
+
+    def test_empty_selection_routes_to_refinement(self):
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer="Unverified answer"),
+            EvidenceSelection(evidence_ids=[]),self.action("insufficient")]
+        result=self.run_agent()
+        self.assertFalse(result.sufficient)
+        self.assertEqual(result.stop_reason,"insufficient")
+        self.assertEqual(result.trace,("plan","initial_hybrid","assess","select_evidence","refine"))
+        self.assertEqual(result.assessments[-1].support,[])
+        self.assertEqual(result.verifications,())
+
+    def test_empty_selection_can_recover_by_search(self):
+        self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer="Unsupported draft"),
+            EvidenceSelection(evidence_ids=[]),self.action("vector_search","refined"),*self.success()]
+        result=self.run_agent()
+        self.assertTrue(result.sufficient)
+        self.assertEqual(result.followups,1)
+        self.assertEqual(len(result.assessments),2)
+        self.assertEqual(result.assessments[-1].draft_answer,"Supported answer")
+        self.assertEqual([s.evidence for s in result.assessments[-1].support],[1])
+
+    def test_rejected_draft_can_recover_by_search(self):
+        self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
+        self.llm.structured.side_effect=[self.p,*self.success()[:2],
+            Verification(reason="Missing cause",verdict="incomplete"),
+            self.action("vector_search","refined"),*self.success((2,))]
+        result=self.run_agent()
+        self.assertTrue(result.sufficient)
+        self.assertEqual([v.verdict for v in result.verifications],["incomplete","supported"])
+        self.assertEqual([s.evidence for s in result.assessments[-1].support],[2])
+
+    def test_selection_failure_is_not_sufficiency(self):
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer="Draft"),ModelResponseError()]
+        result=self.run_agent()
+        self.assertFalse(result.sufficient)
+        self.assertEqual(result.stop_reason,"assessment_failed")
+        self.assertEqual(result.model_errors[0]["stage"],"EvidenceSelection")
+
+    def test_refinement_failure_is_not_sufficiency(self):
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer=""),ModelResponseError()]
+        result=self.run_agent()
+        self.assertFalse(result.sufficient)
+        self.assertEqual(result.stop_reason,"assessment_failed")
+        self.assertEqual(result.model_errors[0]["stage"],"SearchDecision")
 
     def test_assessments_retained_for_operator(self):
-        self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
-                                       self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.missing("vector_search","refined"),*self.success()]
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
         result=self.run_agent()
         self.assertEqual([a.next_action for a in result.assessments],["vector_search","sufficient"])
 
     def test_followup(self):
-        self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
-                                       self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.missing("vector_search","refined"),*self.success()]
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
@@ -159,14 +204,14 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertFalse(self.r.retrieve.call_args.kwargs["graph_enabled"])
 
     def test_no_progress(self):
-        self.llm.structured.side_effect=[self.p,self.action("vector_search","refined")]
+        self.llm.structured.side_effect=[self.p,*self.missing("vector_search","refined")]
         result=self.run_agent()
         self.assertEqual(result.stop_reason,"no_progress")
         self.assertEqual(result.followups,1)
 
     def test_exhausted(self):
         self.agent=EvidenceAgent(self.r,self.llm,max_followups=0)
-        self.llm.structured.side_effect=[self.p,self.action("vector_search","refined")]
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer="")]
         self.assertEqual(self.run_agent().stop_reason,"iteration_limit")
         self.r.retrieve.assert_called_once()
 
@@ -179,11 +224,11 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
 
     def test_stage_generation_budgets(self):
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p,*self.success()]
         self.assertTrue(self.run_agent().sufficient)
         self.assertEqual([(c.args[1].__name__,c.kwargs["max_tokens"])
                           for c in self.llm.structured.call_args_list],
-                         [("Plan",512),("Assessment",1024),("Verification",256)])
+                         [("Plan",512),("Draft",512),("EvidenceSelection",128),("Verification",256)])
 
     def test_assessment_failure_diagnostic(self):
         self.llm.structured.side_effect=[self.p,ModelResponseError("private",
@@ -191,14 +236,14 @@ class EvidenceAgentTest(unittest.TestCase):
         result=self.run_agent()
         self.assertEqual(result.stop_reason,"assessment_failed")
         event=result.model_errors[0]
-        self.assertEqual(event["stage"],"Assessment")
+        self.assertEqual(event["stage"],"Draft")
         self.assertEqual(event["code"],"incomplete_generation")
         self.assertEqual(event["completion_tokens"],768)
         self.assertNotIn("private",repr(event))
 
     def test_model_retry_diagnostic(self):
         self.llm.structured.side_effect=[ModelUnavailable(code="read_timeout"),
-            self.p,self.action("insufficient")]
+            self.p,*self.missing()]
         result=self.run_agent()
         self.assertEqual(result.stop_reason,"insufficient")
         self.assertEqual(result.model_errors[0]["stage"],"Plan")
@@ -215,8 +260,9 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_empty_context_cannot_be_sufficient(self):
         self.r.retrieve.return_value=self.result()
-        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.llm.structured.side_effect=[self.p]
         self.assertFalse(self.run_agent().sufficient)
+        self.assertEqual(self.llm.structured.call_count,1)
 
 
 if __name__=="__main__":

@@ -116,7 +116,10 @@ def main():
         if result.sufficient:
             require(bool(result.verifications) and result.verifications[-1].verdict=="supported",
                     "Sufficient result lacks successful verification")
+            require(result.trace[-2:]==("select_evidence","verify"),
+                    "Sufficient result lacks final source selection and verification")
             final=result.assessments[-1]
+            require(bool(final.support),"Sufficient result lacks source references")
             cited=[result.context[s.evidence-1] for s in final.support]
             if case=="developer_rationale":
                 if not any(c.chunk.document_id==private_id and any(

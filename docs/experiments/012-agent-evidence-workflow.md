@@ -75,3 +75,17 @@ Raise only assessment output budget to 1024 tokens; planning remains 512 and ver
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic
+
+
+## Sixth live run and alternate checkpoint
+
+22/22 unit tests passed. Developer had correct rationale but empty support list; employee gave implementation task as motivation with empty support. Backend rejected both with invalid_cited_support. Unknown tariff stopped no_progress. ACL PASS throughout. Qwen3-VL-8B experiment failed to fit GPU, including attempted 2 GiB CPU offload (operator report); detailed initialization logs not retained. Restore the previous Qwen3.5-4B GPU stack. Remote inference configuration remains optional.
+
+## 16.2.8 — Decompose the agent
+
+Separate actual LangGraph nodes: assess (draft only, 512 tokens), select_evidence (integer array only, 128), verify (unchanged semantic verifier, 256), refine (search action only, 384). Backend assembles Assessment and determines sufficiency; no model may declare sufficiency without the independent verification call on resolved authorized original texts. Empty draft or empty selection triggers refinement; rejected verification may trigger another search. Malformed reference indices, duplicate indices, model response errors and verification errors still fail closed. Clear draft and references at each assessment. Preserve mandatory hybrid retrieval, ACL guards, two followup limit, cooperative 120 s deadline, no external tracing, no model-driven raw DB queries. Recursion limit 32 covers three assessment rounds. No hardcoded fixture sources. Existing quality and security smoke assertions preserved and final selection/verification trace asserted. More LLM calls may increase latency. All updated tests and live run pending.
+
+    python -m unittest discover -s ../tests -p test_model_clients.py -v
+    python -m unittest discover -s ../tests -p test_evidence_agent.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic
