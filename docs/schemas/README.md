@@ -26,3 +26,9 @@ Draw.io — редактируемый XML; компоновка автомат�
 - **Целевой корпоративный контур:** DMZ с reverse proxy/LB, внутренняя сеть приложений, отдельные зоны данных, inference и observability, Vault и защищённый административный доступ. Проектное представление, не подтверждение реализованной HA, TLS/mTLS, Vault или сетевых политик. Число реплик и GPU требует sizing; локальные нагрузочные тесты не доказывают production SLA.
 
 Источник: infra/compose.demo.yaml, frontend/nginx.conf, infra/observability/{otel-collector,jaeger,prometheus}.yaml и [результаты нагрузки](../load-test-results.md). Offline runtime acceptance отложена. Диаграммы описывают рабочие компоненты, а не шаги подготовки окружения. Схема построена в XML с фиксированными координатами; проверены идентификаторы и endpoints связей, визуальное открытие в Draw.io не выполнялось.
+
+## Sequence Diagram
+
+[sequence-graphrag.drawio](sequence-graphrag.drawio) — две страницы: полный пользовательский запрос и ACL-aware retrieval. Фактический POST /api/v1/query, OIDC Authorization Code + PKCE, JWT и current_scope до агента; plan → initial → assess → select_evidence → verify → coverage, условные refine/followup (до двух), final_recheck и citations. Возвращается проверенный draft, без новой генерации после verify/coverage. При insufficient_evidence — фиксированный текст и пустой sources; JWT — 401, запрет доступа — 403, технический сбой — 503, валидация тела — 422. Вторая страница: embedding, Qdrant prefilter, Neo4j bounded BFS с provenance, rerank и бюджет контекста. Повторяющиеся ACL-проверки сгруппированы, телеметрия асинхронна.
+
+Основание: backend/app/api/query.py, security/dependencies.py, query_service.py, agent/workflow.py, retrieval/search.py, telemetry.py, frontend/app.js, nginx.conf. Визуальное открытие в Draw.io не выполнялось.
