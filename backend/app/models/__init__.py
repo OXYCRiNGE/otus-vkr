@@ -17,11 +17,18 @@ class ModelClients:
 
     @classmethod
     def from_settings(cls, settings: Settings):
+        def transport(role, **kwargs):
+            secret=getattr(settings,role+"_api_key")
+            return ModelTransport(getattr(settings,role+"_base_url"),
+                getattr(settings,role+"_model"),
+                api_key=secret.get_secret_value() if secret else None,
+                allow_remote=settings.allow_remote_inference,**kwargs)
         return cls(
-            llm=LLMClient(ModelTransport(settings.llm_base_url, settings.llm_model)),
-            vision=VLMClient(LLMClient(ModelTransport(settings.vlm_base_url, settings.vlm_model))),
-            embedding=EmbeddingClient(
-                ModelTransport(settings.embedding_base_url, settings.embedding_model),
-                dimension=settings.embedding_dimension),
-            reranker=RerankerClient(ModelTransport(settings.reranker_base_url, settings.reranker_model)),
+            llm=LLMClient(transport("llm"),vllm_extensions=settings.llm_vllm_extensions),
+            vision=VLMClient(LLMClient(transport("vlm"),vllm_extensions=settings.vlm_vllm_extensions)),
+            embedding=EmbeddingClient(transport("embedding"),
+                dimension=settings.embedding_dimension,send_dimensions=settings.embedding_send_dimensions,
+                query_style=settings.embedding_query_style),
+            reranker=RerankerClient(transport("reranker",rerank_path=settings.reranker_path),
+                send_instruction=settings.reranker_send_instruction),
         )

@@ -93,3 +93,7 @@ Offline-флаги не заменяют сетевую изоляцию. При
 - https://huggingface.co/cyankiwi/Qwen3.5-4B-AWQ-4bit
 - https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
 - https://huggingface.co/Qwen/Qwen3-Reranker-0.6B
+
+## Optional corporate inference (2026-12-13)
+
+Retain local vLLM as default; allow explicitly configured approved corporate inference endpoints inside the security perimeter, independently per role. No automatic external fallback. API keys remain deployment secrets. Compatibility requirements and migration precautions: [remote inference](../experiments/013-remote-inference.md). Remote integration is not yet validated.

@@ -107,6 +107,43 @@ class ModelClientTest(unittest.TestCase):
         self.assertEqual(err.exception.code,"read_timeout")
         self.assertEqual(err.exception.details,{})
 
+    def test_remote_auth_and_v1_normalization(self):
+        def handler(r):
+            self.assertEqual(str(r.url),"https://inference.example.invalid/v1/chat/completions")
+            self.assertEqual(r.headers["Authorization"],"Bearer test-key")
+            self.assertNotIn("chat_template_kwargs",json.loads(r.content))
+            return httpx.Response(200,json=completion('{"answer":"4"}'))
+        tr=ModelTransport("https://inference.example.invalid/v1/","remote",
+            api_key="test-key",allow_remote=True,transport=httpx.MockTransport(handler))
+        self.assertEqual(LLMClient(tr,vllm_extensions=False).structured(
+            [{"role":"user","content":"test"}],Answer).answer,"4")
+
+    def test_remote_opt_in_and_tls(self):
+        with self.assertRaises(ModelConfigurationError):
+            ModelTransport("https://inference.example.invalid","remote")
+        with self.assertRaises(ModelConfigurationError):
+            ModelTransport("http://inference.example.invalid","remote",
+                api_key="test-key",allow_remote=True)
+
+    def test_remote_rerank_route(self):
+        def handler(r):
+            self.assertEqual(r.url.path,"/v1/rerank")
+            self.assertNotIn("instruction",json.loads(r.content))
+            return httpx.Response(200,json={"results":[{"index":0,"relevance_score":0.9}]})
+        tr=ModelTransport("https://inference.example.invalid/v1","remote",
+            allow_remote=True,rerank_path="/v1/rerank",transport=httpx.MockTransport(handler))
+        self.assertEqual(RerankerClient(tr,send_instruction=False).rerank(
+            "q",["a"],instruction="Find evidence")[0].index,0)
+
+    def test_remote_embedding_plain_query(self):
+        def handler(r):
+            payload=json.loads(r.content)
+            self.assertEqual(payload["input"],["q"])
+            self.assertNotIn("dimensions",payload)
+            return httpx.Response(200,json={"data":[{"index":0,"embedding":[1,2]}]})
+        client=EmbeddingClient(transport(handler),dimension=2,send_dimensions=False,query_style="plain")
+        self.assertEqual(client.embed_query("q"),[1,2])
+
     def test_vision_provenance(self):
         img = VisualInput(block_id=uuid4(), location="image:0", original_ref="fixture",
             png=b"fixture", width=1, height=1, image_sha256="test")

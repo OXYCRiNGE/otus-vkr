@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,15 +29,26 @@ class Settings(BaseSettings):
     dependency_timeout: int = Field(default=3, ge=1, le=15)
     originals_dir: str = "/app/originals"
 
-    # Optional until model clients are implemented. No public API defaults.
+    # Trusted deployment configuration only. Remote inference is opt-in.
+    allow_remote_inference: bool = False
+    llm_vllm_extensions: bool = True
+    vlm_vllm_extensions: bool = True
+    embedding_send_dimensions: bool = True
+    embedding_query_style: Literal["qwen","plain"] = "qwen"
+    reranker_send_instruction: bool = True
+    reranker_path: Literal["/rerank","/v1/rerank"] = "/rerank"
     llm_base_url: str | None = None
     llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
     vlm_base_url: str | None = None
     vlm_model: str | None = None
+    vlm_api_key: SecretStr | None = None
     embedding_base_url: str | None = None
     embedding_model: str | None = None
+    embedding_api_key: SecretStr | None = None
     reranker_base_url: str | None = None
     reranker_model: str | None = None
+    reranker_api_key: SecretStr | None = None
 
     @field_validator("postgres_password", "neo4j_password", "qdrant_api_key")
     @classmethod

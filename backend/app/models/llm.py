@@ -15,8 +15,9 @@ def generation_details(result, max_tokens):
 
 
 class LLMClient:
-    def __init__(self, transport: ModelTransport):
+    def __init__(self, transport: ModelTransport, *, vllm_extensions=True):
         self.transport = transport
+        self.vllm_extensions = vllm_extensions
 
     def _generate(self, messages: list[dict], max_tokens=512, schema=None):
         if type(max_tokens) is not int or not 1 <= max_tokens <= 2048:
@@ -26,8 +27,9 @@ class LLMClient:
         payload = {
             "model": self.transport.model, "messages": messages,
             "temperature": 0, "max_tokens": max_tokens,
-            "chat_template_kwargs": {"enable_thinking": False},
         }
+        if self.vllm_extensions:
+            payload["chat_template_kwargs"]={"enable_thinking":False}
         if schema is not None:
             payload["response_format"] = {"type": "json_schema", "json_schema": {
                 "name": "structured_output", "strict": True, "schema": schema}}

@@ -26,19 +26,31 @@ class ModelConfigurationError(ModelError):
 
 
 class ModelTransport:
-    def __init__(self, base_url, model, timeout=240, transport=None):
+    def __init__(self, base_url, model, timeout=240, transport=None, *, api_key=None,
+                 allow_remote=False, rerank_path="/rerank"):
         try:
             url = urlsplit(base_url or "")
             port = url.port
             if (not isinstance(model, str) or not model.strip()
                 or url.scheme not in ("http", "https") or not url.hostname
                 or url.username is not None or url.password is not None
-                or url.query or url.fragment or url.path not in ("", "/")
+                or url.query or url.fragment or url.path.rstrip("/") not in ("", "/v1")
                 or not math.isfinite(timeout) or timeout <= 0):
                 raise ValueError()
         except (TypeError, ValueError):
             raise ModelConfigurationError("Invalid model endpoint configuration") from None
+        local_hosts={"llm","embedding","reranker","localhost","127.0.0.1","::1"}
+        if url.hostname not in local_hosts and not allow_remote:
+            raise ModelConfigurationError("Remote inference requires explicit opt-in")
+        if api_key and (url.scheme!="https" and url.hostname not in local_hosts):
+            raise ModelConfigurationError("Remote API keys require HTTPS")
+        if rerank_path not in ("/rerank","/v1/rerank"):
+            raise ModelConfigurationError("Unsupported rerank route")
         self.base_url = base_url.rstrip("/")
+        if self.base_url.endswith("/v1"):
+            self.base_url=self.base_url[:-3]
+        self._api_key=api_key
+        self.rerank_path=rerank_path
         self.model = model
         self.timeout = timeout
         self.transport = transport
@@ -47,12 +59,13 @@ class ModelTransport:
         # Only fixed inference paths; never accept URLs supplied by model or user.
         if (method, path) not in {
             ("GET", "/v1/models"), ("POST", "/v1/chat/completions"),
-            ("POST", "/v1/embeddings"), ("POST", "/rerank"),
+            ("POST", "/v1/embeddings"), ("POST", "/rerank"), ("POST", "/v1/rerank"),
         }:
             raise ModelConfigurationError("Invalid inference operation")
         try:
             with httpx.Client(base_url=self.base_url,
                     timeout=httpx.Timeout(self.timeout, connect=5.0),
+                    headers={"Authorization":"Bearer "+self._api_key} if self._api_key else {},
                     trust_env=False, follow_redirects=False,
                     transport=self.transport) as client:
                 response = client.request(method, path, json=payload)

@@ -11,8 +11,9 @@ class RankedPassage:
 
 
 class RerankerClient:
-    def __init__(self, transport: ModelTransport):
+    def __init__(self, transport: ModelTransport, *, send_instruction=True):
         self.transport = transport
+        self.send_instruction=send_instruction
 
     def rerank(self, query: str, documents: list[str], top_n=4, *, instruction=None):
         if not isinstance(query, str) or not query.strip():
@@ -31,9 +32,9 @@ class RerankerClient:
         limit = min(top_n, len(documents))
         payload = {"model": self.transport.model, "query": query,
                    "documents": documents, "top_n": limit}
-        if instruction is not None:
+        if instruction is not None and self.send_instruction:
             payload["instruction"] = instruction
-        result = self.transport.request("POST", "/rerank", payload)
+        result = self.transport.request("POST", self.transport.rerank_path, payload)
         try:
             rows = result["results"]
             if not isinstance(rows, list) or len(rows) != limit:
