@@ -38,3 +38,7 @@ Promote the tested AB policy to the normal retrieval service: generic graph-path
     python -m unittest discover -s ../tests -p test_rerank_context_probe.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.retrieval.smoke
+
+## Integrated smoke (2026-12-13)
+
+12/12 hybrid and 4/4 enrichment unit tests passed. Actual developer search: 10 vector / 30 hybrid candidates, 63 nodes / 78 edges; rationale absent from vector-only context, present in hybrid final top 5 (chunk 31581ff7-08bd-51ed-bffe-c7ade240daec). Employee: 10 / 30, 61 nodes / 76 edges; rationale absent from candidates and final context. Read-only smoke PASSED. No answer generation tested yet. Stage 16.1 complete for the pilot.
