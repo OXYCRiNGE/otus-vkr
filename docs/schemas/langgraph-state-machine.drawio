@@ -1,126 +1,43 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" version="26.0.0" type="device">
-  <diagram id="page1" name="LangGraph — State Machine">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1280" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="3" value="LangGraph — State Machine" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#18324D;" vertex="1" parent="1">
-          <mxGeometry x="32" y="15" width="1376" height="42" as="geometry" />
-        </mxCell>
-        <mxCell id="4" value="Controlled ReAct • identity и лимиты задаёт backend • каждый доступ к данным проверяется" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#18324D;" vertex="1" parent="1">
-          <mxGeometry x="32" y="60" width="1376" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="5" value="Обязательная обработка" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E7EFFA;fillOpacity=45;strokeColor=#315B89;dashed=1;verticalAlign=top;align=left;spacingTop=12;spacingLeft=14;fontStyle=1;fontSize=15;fontColor=#18324D;" vertex="1" parent="1">
-          <mxGeometry x="40" y="115" width="850" height="1120" as="geometry" />
-        </mxCell>
-        <mxCell id="6" value="Условные переходы и безопасное завершение" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F1F5F9;fillOpacity=45;strokeColor=#64748B;dashed=1;verticalAlign=top;align=left;spacingTop=12;spacingLeft=14;fontStyle=1;fontSize=15;fontColor=#18324D;" vertex="1" parent="1">
-          <mxGeometry x="915" y="115" width="485" height="1120" as="geometry" />
-        </mxCell>
-        <mxCell id="7" value="&lt;b&gt;START&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Keycloak JWT проверен FastAPI&lt;/span&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="320" y="165" width="270" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="8" value="&lt;b&gt;input_guardrails&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Входная проверка&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="320" y="245" width="270" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="9" value="&lt;b&gt;plan_query&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Типизированные цели&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F2EAF8;strokeColor=#745093;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="320" y="350" width="270" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="10" value="&lt;b&gt;initial retrieval&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;vector_search + lookup_entity (если есть цели) + graph_search&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E3F3EB;strokeColor=#27745C;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="250" y="455" width="410" height="95" as="geometry" />
-        </mxCell>
-        <mxCell id="11" value="&lt;b&gt;rerank / context&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Merge, dedup, ACL + active_version, reranker, token budget&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E3F3EB;strokeColor=#27745C;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="250" y="590" width="410" height="95" as="geometry" />
-        </mxCell>
-        <mxCell id="12" value="&lt;b&gt;assess_context&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;LLM: достаточность и следующее действие&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F2EAF8;strokeColor=#745093;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="250" y="725" width="410" height="85" as="geometry" />
-        </mxCell>
-        <mxCell id="13" value="&lt;b&gt;Контекст достаточен?&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Проверка решения и лимитов&lt;/span&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2D7;strokeColor=#B7791F;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="310" y="850" width="290" height="130" as="geometry" />
-        </mxCell>
-        <mxCell id="14" value="&lt;b&gt;generate_answer&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Повторная авторизация перед LLM&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F2EAF8;strokeColor=#745093;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="100" y="1030" width="300" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="15" value="&lt;b&gt;validate_answer&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;ACL источников, output guardrails&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7EFFA;strokeColor=#315B89;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="500" y="1030" width="320" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="16" value="&lt;b&gt;END&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Ответ / квалифицированный отказ&lt;/span&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="435" y="1160" width="315" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="17" value="&lt;b&gt;execute_tool&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Allowlist + Pydantic + ACL, increment iteration&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E3F3EB;strokeColor=#27745C;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="960" y="650" width="390" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="18" value="&lt;b&gt;safe_response&lt;/b&gt; &lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Безопасное завершение; не раскрывает недоступные факты&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#B94A48;fontColor=#18324D;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="950" y="1010" width="410" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="19" value="" edge="1" parent="1" source="7" target="8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="20" value="OK" edge="1" parent="1" source="8" target="9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="21" value="" edge="1" parent="1" source="9" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="22" value="" edge="1" parent="1" source="10" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="23" value="" edge="1" parent="1" source="11" target="12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="24" value="" edge="1" parent="1" source="12" target="13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="25" value="Да" edge="1" parent="1" source="13" target="14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="26" value="" edge="1" parent="1" source="14" target="15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="27" value="OK" edge="1" parent="1" source="15" target="16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="28" value="" edge="1" parent="1" source="18" target="16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="29" value="Нет, есть бюджет" edge="1" parent="1" source="13" target="17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="865" y="910" />
-              <mxPoint x="865" y="700" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="30" value="Новые кандидаты" edge="1" parent="1" source="17" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="900" y="620" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="31" value="Нет / лимит / без прогресса" edge="1" parent="1" source="13" target="18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#64748B;fontSize=12;labelBackgroundColor=#FFFFFF;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="890" y="960" />
-              <mxPoint x="1150" y="960" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="32" value="Блокировка" edge="1" parent="1" source="8" target="18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#B94A48;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1360" y="280" />
-              <mxPoint x="1360" y="950" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="33" value="Небезопасно / ACL изменился" edge="1" parent="1" source="15" target="18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#B94A48;fontSize=12;labelBackgroundColor=#FFFFFF;dashed=1;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="34" value="Ошибки зависимостей → ограниченный retry при допустимости, иначе safe_response. Вызовы модели только с авторизованным контекстом." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#18324D;" vertex="1" parent="1">
-          <mxGeometry x="950" y="180" width="390" height="145" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
-</mxfile>
+<?xml version="1.0" encoding="UTF-8"?><mxfile host="app.diagrams.net" type="device"><diagram id="state_machine" name="LangGraph — EvidenceAgent State Machine"><mxGraphModel dx="2200" dy="1740" grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1740"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="title" value="&lt;b&gt;LangGraph — EvidenceAgent State Machine&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=28;fontColor=#17365d;" vertex="1" parent="1"><mxGeometry x="35" y="12" width="2130" height="45" as="geometry"/></mxCell>
+<mxCell id="sub" value="Фактические 8 узлов StateGraph(AgentState). Проверка JWT и входного контракта выполняется до графа; финальная выдача — после END." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontColor=#17365d;" vertex="1" parent="1"><mxGeometry x="35" y="61" width="2130" height="44" as="geometry"/></mxCell>
+<mxCell id="outsideIn" value="&lt;b&gt;До запуска графа • API / QueryService&lt;/b&gt;" style="rounded=1;html=1;fillColor=#fff9ef;strokeColor=#b98a3a;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;fontSize=16;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="35" y="125" width="2130" height="180" as="geometry"/></mxCell>
+<mxCell id="input" value="&lt;b&gt;AuthenticatedIdentity + project + question&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;JWT / current_scope / request validation&lt;br&gt;Question ≤384 UTF-8 bytes&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff3dc;strokeColor=#b98a3a;fontColor=#694819;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="80" y="180" width="1250" height="95" as="geometry"/></mxCell>
+<mxCell id="before" value="&lt;b&gt;Trusted execution limits&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;≤2 follow-up; cooperative deadline 120 с; recursion_limit=32&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1420" y="180" width="700" height="95" as="geometry"/></mxCell>
+<mxCell id="lang" value="&lt;b&gt;LangGraph • реальный StateGraph&lt;/b&gt;" style="rounded=1;html=1;fillColor=#f2f6fb;strokeColor=#7295bf;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;fontSize=16;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="35" y="335" width="2130" height="1060" as="geometry"/></mxCell>
+<mxCell id="start" value="&lt;b&gt;START&lt;/b&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="145" y="390" width="245" height="65" as="geometry"/></mxCell>
+<mxCell id="plan" value="&lt;b&gt;plan&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Plan(query, search_targets)&lt;br&gt;Без документов → no_evidence&lt;br&gt;Ошибка модели → исходный вопрос&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="125" y="505" width="410" height="135" as="geometry"/></mxCell>
+<mxCell id="initial" value="&lt;b&gt;initial&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Hybrid retrieval&lt;br&gt;Embedding, ACL-aware vector/BFS, rerank&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="125" y="710" width="410" height="120" as="geometry"/></mxCell>
+<mxCell id="assess" value="&lt;b&gt;assess&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Draft на разрешённых excerpts&lt;br&gt;Очистка предыдущего draft / IDs&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="125" y="905" width="410" height="130" as="geometry"/></mxCell>
+<mxCell id="select" value="&lt;b&gt;select_evidence&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Выбор evidence IDs&lt;br&gt;Проверка уникальности и диапазона&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="650" y="905" width="410" height="130" as="geometry"/></mxCell>
+<mxCell id="verify" value="&lt;b&gt;verify&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Проверка draft по cited excerpts&lt;br&gt;supported / incomplete / unsupported&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1175" y="905" width="410" height="130" as="geometry"/></mxCell>
+<mxCell id="coverage" value="&lt;b&gt;coverage&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Покрытие вопроса: complete / missing&lt;br&gt;complete → backend sets sufficient&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1700" y="905" width="410" height="130" as="geometry"/></mxCell>
+<mxCell id="refine" value="&lt;b&gt;refine&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Если followups ≥2 → iteration_limit&lt;br&gt;SearchDecision: insufficient / vector_search / lookup_entity / graph_search&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff3dc;strokeColor=#b98a3a;fontColor=#694819;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1180" y="535" width="710" height="150" as="geometry"/></mxCell>
+<mxCell id="followup" value="&lt;b&gt;followup&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Увеличить счётчик; разрешённый поиск&lt;br&gt;Merge, ACL, rerank; no_progress при отсутствии изменений&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e9f1fb;strokeColor=#7295bf;fontColor=#17365d;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="650" y="535" width="450" height="150" as="geometry"/></mxCell>
+<mxCell id="end" value="&lt;b&gt;END&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;stop_reason установлен&lt;br&gt;Возврат EvidenceResult после guard&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f3ec;strokeColor=#439273;fontColor=#184e40;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="860" y="1200" width="540" height="115" as="geometry"/></mxCell>
+<mxCell id="rule" value="У всех условных переходов при stop_reason есть приоритетная ветка → END. Исключение: initial → assess всегда (если initial не выбросил исключение)." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontColor=#17365d;" vertex="1" parent="1"><mxGeometry x="75" y="1100" width="2020" height="65" as="geometry"/></mxCell>
+<mxCell id="e1" value="invoke" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="input" target="start"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e2" value="START" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="start" target="plan"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e3" value="нет stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="plan" target="initial"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e4" value="всегда" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initial" target="assess"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e5" value="draft_answer непустой" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="assess" target="select"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e6" value="evidence_ids непустые" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="select" target="verify"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e7" value="verdict=supported" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="verify" target="coverage"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e8" value="missing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.75;exitY=0;entryX=1;entryY=0.65;" edge="1" parent="1" source="coverage" target="refine"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2007" y="850"/><mxPoint x="2007" y="632"/></Array></mxGeometry></mxCell>
+<mxCell id="e9" value="incomplete / unsupported" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.55;exitY=0;entryX=0.4;entryY=1;" edge="1" parent="1" source="verify" target="refine"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e10" value="нет evidence_ids" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.75;exitY=0;entryX=0.1;entryY=1;" edge="1" parent="1" source="select" target="refine"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="958" y="845"/><mxPoint x="1251" y="845"/></Array></mxGeometry></mxCell>
+<mxCell id="e11" value="нет draft_answer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.7;exitY=0;entryX=0.25;entryY=0;" edge="1" parent="1" source="assess" target="refine"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="412" y="875"/><mxPoint x="580" y="875"/><mxPoint x="580" y="480"/><mxPoint x="1358" y="480"/></Array></mxGeometry></mxCell>
+<mxCell id="e12" value="нет stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="refine" target="followup"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="e13" value="есть прогресс, нет stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0;exitY=0.7;entryX=0.65;entryY=0;" edge="1" parent="1" source="followup" target="assess"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="600" y="640"/><mxPoint x="600" y="850"/><mxPoint x="392" y="850"/></Array></mxGeometry></mxCell>
+<mxCell id="e14" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.05;exitY=1;entryX=0.1;entryY=0.5;dashed=1;" edge="1" parent="1" source="plan" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="110" y="655"/><mxPoint x="65" y="655"/><mxPoint x="65" y="1257"/><mxPoint x="845" y="1257"/></Array></mxGeometry></mxCell>
+<mxCell id="e15" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.3;exitY=1;entryX=0.2;entryY=0;dashed=1;" edge="1" parent="1" source="assess" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="248" y="1080"/><mxPoint x="968" y="1080"/></Array></mxGeometry></mxCell>
+<mxCell id="e16" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.6;exitY=1;entryX=0.35;entryY=0;dashed=1;" edge="1" parent="1" source="select" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="896" y="1070"/><mxPoint x="1049" y="1070"/></Array></mxGeometry></mxCell>
+<mxCell id="e17" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.5;exitY=1;entryX=0.65;entryY=0;dashed=1;" edge="1" parent="1" source="verify" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1380" y="1065"/><mxPoint x="1211" y="1065"/></Array></mxGeometry></mxCell>
+<mxCell id="e18" value="stop_reason (complete / failure)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.65;exitY=1;entryX=0.85;entryY=0.5;dashed=1;" edge="1" parent="1" source="coverage" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1966" y="1257"/><mxPoint x="1415" y="1257"/></Array></mxGeometry></mxCell>
+<mxCell id="e19" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.9;exitY=0;entryX=0.9;entryY=0.5;dashed=1;" edge="1" parent="1" source="refine" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1819" y="460"/><mxPoint x="2130" y="460"/><mxPoint x="2130" y="1270"/><mxPoint x="1420" y="1270"/></Array></mxGeometry></mxCell>
+<mxCell id="e20" value="stop_reason" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9979b4;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.35;exitY=0;entryX=0.45;entryY=0;dashed=1;" edge="1" parent="1" source="followup" target="end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="808" y="495"/><mxPoint x="610" y="495"/><mxPoint x="610" y="1180"/><mxPoint x="1103" y="1180"/></Array></mxGeometry></mxCell>
+<mxCell id="outsideOut" value="&lt;b&gt;После END • QueryService / API (вне StateGraph)&lt;/b&gt;" style="rounded=1;html=1;fillColor=#fff9ef;strokeColor=#b98a3a;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;fontSize=16;pointerEvents=0;" vertex="1" parent="1"><mxGeometry x="35" y="1425" width="2130" height="230" as="geometry"/></mxCell>
+<mxCell id="boundary" value="&lt;b&gt;Final ACL + verdict validation&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Scope / version / provenance / citations&lt;br&gt;Исключение AccessDenied или технический сбой → 403/503 (не штатный END)&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff3dc;strokeColor=#b98a3a;fontColor=#694819;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="85" y="1485" width="1080" height="135" as="geometry"/></mxCell>
+<mxCell id="result" value="&lt;b&gt;QueryResponse&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;sufficient + valid → answered / citations&lt;br&gt;no_evidence | insufficient | no_progress | iteration_limit → insufficient_evidence&lt;br&gt;assessment_failed / verification_failed → HTTP 503&lt;/span&gt;" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#e5f3ec;strokeColor=#439273;fontColor=#184e40;fontSize=17;spacing=9;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1250" y="1485" width="860" height="135" as="geometry"/></mxCell>
+<mxCell id="e21" value="guard → EvidenceResult" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=0.35;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="end" target="boundary"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1049" y="1410"/><mxPoint x="841" y="1410"/></Array></mxGeometry></mxCell>
+<mxCell id="e22" value="Проверенный draft или фиксированный отказ" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#64748b;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#334155;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="boundary" target="result"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+<mxCell id="foot" value="Guard перед/после модельных вызовов и поиска: актуальность ACL и дедлайн. AgentState существует только в рамках запроса; checkpointer отсутствует. Пунктир — условный END; исключения прерывают исполнение, а не переходят в отдельный узел safe_response." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#17365d;" vertex="1" parent="1"><mxGeometry x="55" y="1670" width="2090" height="55" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>

@@ -52,3 +52,10 @@ Draw.io — редактируемый XML; компоновка автомат�
 - **Query / GraphRAG:** OIDC, JWT и входной контракт, актуальный scope, план, embedding, vector prefilter, ACL-aware exact/BFS, rerank разрешённых passages, evidence verification и coverage, до двух follow-up, final ACL и citation lookup. JWT не передаётся моделям; контекст ограничен 2560 UTF-8 bytes. Телеметрия асинхронна, без закрытого содержимого. Пунктирные обмены с ↔ обозначают объединённые request/response flows; это DFD, а не порядок отдельных вызовов (см. Sequence).
 
 Основание: backend/app/ingestion/{registration,parsers,visual,batch,publication}.py, agent/workflow.py, retrieval/search.py, query_service.py, repositories и telemetry.py. Подготовительные задачи окружения исключены. Проверены endpoints связей; визуальное открытие в Draw.io не выполнялось.
+
+## Knowledge Ontology и LangGraph State Machine
+
+- [knowledge-ontology.drawio](knowledge-ontology.drawio): четыре фактических типа узлов, шесть отношений, идентификаторы, provenance и ACL. Document идентифицируется проектом, документом и версией; Chunk — проектом и chunk_id; Component/Decision — проектом и entity_id. Канонические узлы видимы только при разрешённом подтверждении. Источник истины — PostgreSQL.
+- [langgraph-state-machine.drawio](langgraph-state-machine.drawio): восемь реализованных узлов StateGraph, все условные переходы, приоритет stop_reason, до двух follow-up, guard и cooperative deadline. JWT/входной контракт и финальная проверка QueryService находятся вне StateGraph. Технические исключения прерывают выполнение, а не переходят в вымышленный узел safe_response. AgentState не сохраняется между запросами.
+
+Основание: backend/app/graph_models.py, repositories/graph.py, agent/workflow.py, query_service.py. Проверены идентификаторы и endpoints; визуальное открытие Draw.io не выполнялось.
