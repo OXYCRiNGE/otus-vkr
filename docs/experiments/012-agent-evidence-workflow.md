@@ -89,3 +89,12 @@ Separate actual LangGraph nodes: assess (draft only, 512 tokens), select_evidenc
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic
+
+
+## Seventh live run — decomposed assessment
+
+20/20 model-client and 27/27 evidence-agent tests passed. Developer: sufficient, support [2], grounded timing rationale, 14.847 s. Employee: false sufficient, support [1,4], 12.387 s. Verifier accepted implementation of ADR-017 and RabbitMQ mechanism as motivation, although actual cause was absent. Unknown tariff: no_progress, 7.427 s. ACL passed in all three. No model response failures in this run; overall quality 2/3. One successful run does not establish stability.
+
+## 16.2.9 — Explicit question coverage gate
+
+Add a separate actual LangGraph coverage node after successful source verification. A minimal one-field classifier sees only question and draft, with generic contrastive examples distinguishing implementation from motivation. It cannot add facts, see new sources or change citations. Only complete plus prior successful verification permits sufficient. Missing routes to bounded refinement; model error fails closed. Same model weights: this is task decomposition, not an independent model or guaranteed semantic check. Four additional mocked regression tests; live quality pending. No role-specific or fixture-specific decision rules and no changes to retrieval, source selection, verifier prompt or ACL. Extra generation adds latency.

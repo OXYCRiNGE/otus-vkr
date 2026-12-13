@@ -109,6 +109,8 @@ def main():
                 print("  query:",a.query,flush=True)
             for i,v in enumerate(result.verifications,1):
                 print(f"Verification {i}: {v.verdict} — {v.reason}",flush=True)
+            for i,v in enumerate(result.coverage,1):
+                print(f"Question coverage {i}: {v.verdict}",flush=True)
         if result.sufficient!=expected_sufficient:
             failures.append(case+": unexpected sufficiency")
         if case=="developer_rationale" and not rationale:
@@ -116,8 +118,10 @@ def main():
         if result.sufficient:
             require(bool(result.verifications) and result.verifications[-1].verdict=="supported",
                     "Sufficient result lacks successful verification")
-            require(result.trace[-2:]==("select_evidence","verify"),
+            require(result.trace[-3:]==("select_evidence","verify","coverage"),
                     "Sufficient result lacks final source selection and verification")
+            require(bool(result.coverage) and result.coverage[-1].verdict=="complete",
+                    "Sufficient result lacks successful question coverage")
             final=result.assessments[-1]
             require(bool(final.support),"Sufficient result lacks source references")
             cited=[result.context[s.evidence-1] for s in final.support]
