@@ -98,3 +98,22 @@ Separate actual LangGraph nodes: assess (draft only, 512 tokens), select_evidenc
 ## 16.2.9 — Explicit question coverage gate
 
 Add a separate actual LangGraph coverage node after successful source verification. A minimal one-field classifier sees only question and draft, with generic contrastive examples distinguishing implementation from motivation. It cannot add facts, see new sources or change citations. Only complete plus prior successful verification permits sufficient. Missing routes to bounded refinement; model error fails closed. Same model weights: this is task decomposition, not an independent model or guaranteed semantic check. Four additional mocked regression tests; live quality pending. No role-specific or fixture-specific decision rules and no changes to retrieval, source selection, verifier prompt or ACL. Extra generation adds latency.
+
+
+## Eighth live run — question coverage gate
+
+Operator run on commit 6f90487, using the restored Qwen3.5-4B local stack. All 31 evidence-agent unit tests passed; backend image rebuilt and container started successfully. The preceding run also passed 20/20 model-client tests, including mock remote-inference contracts.
+
+| Scenario | Expected sufficient | Actual sufficient | Followups | Latency (s) | ACL | Result |
+|---|---|---|---:|---:|---|---|
+| developer_rationale | true | true | 0 | 14.094 | PASS | PASS |
+| employee_rationale | false | false | 2 | 22.797 | PASS | PASS |
+| unknown_tariff | false | false | 1 | 7.398 | PASS | PASS |
+
+Developer cited evidence [2] with the exact authorized ADR rationale: 95 s generation exceeded the 30 s HTTP timeout, causing HTTP response interruption. Source verification supported the answer and question coverage was complete.
+
+Employee's first draft again described implementation of ADR-017 and RabbitMQ rather than the underlying motivation. Source verification incorrectly marked it supported, but question coverage returned missing. A second assessment produced another implementation description, which the source verifier marked incomplete. Two vector followups were attempted; the run ended no_progress without exposing restricted passages or returning a sufficient answer.
+
+Unknown tariff produced an empty draft and ended no_progress after one vector followup. No model diagnostics were printed. Overall smoke PASSED, 3/3. This is one successful live run on three synthetic cases, not a production reliability estimate. Semantic checks use the same model and can still fail. Employee latency increased due to additional retrieval and validation calls. No changes to model weights, embedding index or ACL.
+
+Decision: retain this tested workflow for the MVP and move on to the authenticated answer/citation API. Return the final verified draft only after both checks and a fresh authorization check; insufficient results must not expose draft, diagnostics, restricted source information or internal context. Further evaluation is required on additional questions and repeated runs.
