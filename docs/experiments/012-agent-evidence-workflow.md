@@ -26,3 +26,16 @@ Reuse the existing bounded graph serialization for the assessment packet, keepin
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke
+
+
+## Second live run
+
+11/11 unit tests passed. Developer still had exact rationale but stopped no_progress, sufficient=False, two followups, 13.958 s. Employee insufficient/no_progress, one followup, 10.303 s; unknown tariff insufficient/no_progress, one followup, 7.444 s. ACL passed all cases. Contextual assessment alone did not resolve developer false negative.
+
+## 16.2.4 — Evidence-first assessment
+
+Make the model produce a short evidence-based draft, exact source quotes and missing information before selecting its next action. Keep the action allowlist and search limits. Validate nonempty draft, exact quote provenance, valid evidence indices and empty missing-information field before accepting sufficient. This is structural provenance validation, not semantic entailment; public answer generation and factual validation remain separate. Assessment budget increases from 512 to 768 output tokens; planning budget stays unchanged. Retain assessment history only in request-local trusted result; optional operator diagnostic prints drafts and missing-information judgments after ACL recheck, for synthetic fixture only. No raw drafts in normal application logs or client API. Existing smoke quality criteria unchanged. Four additional unit tests and live run pending.
+
+    python -m unittest discover -s ../tests -p test_evidence_agent.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic

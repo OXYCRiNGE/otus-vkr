@@ -1,4 +1,5 @@
 """Operator-only live evidence workflow check on the synthetic demo corpus."""
+import argparse
 from time import perf_counter
 
 from app.agent.workflow import EvidenceAgent
@@ -27,6 +28,10 @@ def require(condition, message):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diagnostic",action="store_true",
+        help="Print model drafts and missing-information judgments for synthetic demo data only")
+    args=parser.parse_args()
     settings = get_settings()
     with SourceRegistry(settings)._connection() as conn:
         conn.execute("SET TRANSACTION READ ONLY")
@@ -86,6 +91,14 @@ def main():
         # Only the trusted operator sees synthetic fixture IDs and diagnostic labels.
         # Do not print source text, user subjects or credentials.
         print("Selected chunk IDs:",[c.chunk.chunk_id for c in result.context],flush=True)
+        if args.diagnostic:
+            retrieval.recheck(identity,PROJECT,result.scope)
+            for i,a in enumerate(result.assessments,1):
+                print(f"Assessment {i}: action={a.next_action} support_ids="
+                      f"{[s.evidence for s in a.support]}")
+                print("  draft:",a.draft_answer)
+                print("  missing:",a.missing_information)
+                print("  query:",a.query,flush=True)
         if result.sufficient!=expected_sufficient:
             failures.append(case+": unexpected sufficiency")
         if case=="developer_rationale" and not rationale:

@@ -32,7 +32,10 @@ class EvidenceAgentTest(unittest.TestCase):
         return RetrievalResult(chunks,chunks,0,0,self.scope)
 
     def action(self,action,query="",targets=None):
-        return Assessment(next_action=action,query=query,search_targets=targets or [])
+        return Assessment(draft_answer="Supported answer" if action=="sufficient" else "",
+            support=[{"evidence":1,"quote":"Evidence"}] if action=="sufficient" else [],
+            missing_information="" if action=="sufficient" else "More information needed",
+            next_action=action,query=query,search_targets=targets or [])
 
     def run_agent(self):
         return self.agent.run("identity","project","why?")
@@ -82,6 +85,31 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertEqual(result.followups,1)
         self.assertEqual(len(result.context),1)
         self.assertTrue(result.context[0].paths)
+
+    def test_sufficient_requires_exact_quote(self):
+        assessment=self.action("sufficient").model_copy(update={
+            "support":[self.action("sufficient").support[0].model_copy(update={"quote":"invented"})]})
+        self.llm.structured.side_effect=[self.p,assessment]
+        self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
+
+    def test_sufficient_requires_valid_evidence_id(self):
+        assessment=self.action("sufficient").model_copy(update={
+            "support":[self.action("sufficient").support[0].model_copy(update={"evidence":2})]})
+        self.llm.structured.side_effect=[self.p,assessment]
+        self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
+
+    def test_sufficient_requires_complete_draft(self):
+        for update in ({"draft_answer":""},{"support":[]},{"missing_information":"Missing cause"}):
+            with self.subTest(update=update):
+                self.llm.structured.side_effect=[self.p,self.action("sufficient").model_copy(update=update)]
+                self.assertFalse(self.run_agent().sufficient)
+
+    def test_assessments_retained_for_operator(self):
+        self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
+                                       self.action("sufficient")]
+        self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
+        result=self.run_agent()
+        self.assertEqual([a.next_action for a in result.assessments],["vector_search","sufficient"])
 
     def test_followup(self):
         self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
