@@ -1,8 +1,10 @@
 import unittest
+import json
+from dataclasses import replace
 from unittest.mock import Mock
 from uuid import uuid4
 from app.agent.workflow import EvidenceAgent, Plan, Assessment
-from app.graph_models import StoredChunk
+from app.graph_models import StoredChunk, NodeRef, GraphHop
 from app.retrieval.search import Candidate, RetrievalResult, SearchLimits
 from app.security.access_scope import AccessScope, AuthorizedVersion
 from app.security.authorization import AccessDenied
@@ -41,6 +43,45 @@ class EvidenceAgentTest(unittest.TestCase):
         self.assertTrue(result.sufficient)
         self.assertEqual(result.trace,("plan","initial_hybrid","assess"))
         self.assertTrue(self.r.retrieve.call_args.kwargs["graph_enabled"])
+
+    def explanation(self, doc=None):
+        decision=NodeRef(kind="Decision",key="ADR-123")
+        edge=GraphHop(evidence_id="e1",kind="HAS_DECISION",
+            start=NodeRef(kind="Component",key="Example Service"),end=decision,
+            source_chunk_id=self.other.chunk.chunk_id,document_id=doc or self.doc,version=1)
+        proof=GraphHop(evidence_id="e2",kind="EXPLAINS",
+            start=NodeRef(kind="Chunk",key=self.c.chunk.chunk_id),end=decision,
+            source_chunk_id=self.c.chunk.chunk_id,document_id=self.doc,version=1)
+        return replace(self.c,paths=[(edge,proof)])
+
+    def test_assessment_receives_graph_and_original_text(self):
+        self.r.retrieve.return_value=self.result(self.explanation())
+        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        result=self.run_agent()
+        packet=json.loads(self.llm.structured.call_args.args[0][1]["content"])
+        excerpt=packet["excerpts"][0]
+        self.assertEqual(excerpt["text"],self.c.chunk.text)
+        self.assertIn("Example Service -HAS_DECISION-> ADR-123",excerpt["graph_context"])
+        self.assertIn("Chunk -EXPLAINS-> ADR-123",excerpt["graph_context"])
+        self.assertEqual(result.context[0].chunk.text,self.c.chunk.text)
+
+    def test_unauthorized_graph_never_reaches_assessment(self):
+        self.r.retrieve.return_value=self.result(self.explanation(uuid4()))
+        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        with self.assertRaises(AccessDenied):
+            self.run_agent()
+        self.assertEqual(self.llm.structured.call_count,1)
+
+    def test_followup_can_add_graph_without_new_chunk(self):
+        self.r.retrieve.side_effect=[self.result(self.c),self.result(self.explanation())]
+        self.r.reranker.rerank.return_value=[RankedPassage(0,.9)]
+        self.llm.structured.side_effect=[self.p,self.action("graph_search",targets=[
+            {"entity_type":"Component","identifier":"Example Service"}]),self.action("sufficient")]
+        result=self.run_agent()
+        self.assertTrue(result.sufficient)
+        self.assertEqual(result.followups,1)
+        self.assertEqual(len(result.context),1)
+        self.assertTrue(result.context[0].paths)
 
     def test_followup(self):
         self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),

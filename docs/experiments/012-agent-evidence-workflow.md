@@ -13,3 +13,16 @@ User confirmed all eight evidence-agent unit tests passed. Live smoke checks dev
 
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke
+
+
+## First live run
+
+Developer: exact rationale present, sufficient=False, no_progress after two followups, 14.968 s. Employee: no rationale, sufficient=False, no_progress after two followups, 12.745 s. Unknown tariff: sufficient=False, no_progress after one followup, 7.387 s. ACL passed all three; developer quality check failed. The assessor received only original source texts, unlike the contextual reranker. Missing graph context is a hypothesis, not a proven sole cause.
+
+## 16.2.3 — Contextual assessment
+
+Reuse the existing bounded graph serialization for the assessment packet, keeping original text and graph metadata in separate fields. Clarify that complementary passages and authorized relations may establish relevance without exact keyword repetition; actual factual support remains necessary. No model replacement, no gold fixture rules, no weakening of the smoke assertions. Scope checks cover chunks and every path before assessment. Detect progress by changes to model-visible evidence, including additional graph context for an existing chunk. Three new unit tests, live results pending. Prompt and enrichment changes are evaluated together, not a factorial comparison. Five source chunks plus bounded graph prefixes are still a byte budget, not exact tokenizer measurement.
+
+    python -m unittest discover -s ../tests -p test_evidence_agent.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke
