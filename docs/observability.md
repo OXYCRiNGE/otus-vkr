@@ -45,7 +45,7 @@ models emit generation metrics).
 Jaeger: http://localhost:16686 — after a query, select devknowledge-backend.
 Grafana: http://localhost:3001 — admin credentials can be specified in the
 optional local infra/.env (ignored by Git). Add these settings using your own
-unique password (at least 12 characters, no surrounding whitespace):
+unique non-empty password (no surrounding whitespace; no application-imposed minimum length):
 
     GRAFANA_ADMIN_USER=admin
     GRAFANA_ADMIN_PASSWORD='your-unique-local-password'
@@ -249,3 +249,13 @@ to distinguish missing export from a dashboard selector mismatch. A rate needs
 multiple scrapes; idle generation rate zero is normal, and TTFT is undefined
 without new generations in the rate window. Publication panels intentionally have
 no data when only a read-only preview runs. Do not replace missing data with zero.
+
+### Local credential validation
+
+Project-level minimum length checks have been removed from Settings and demo
+secret initialization. Existing non-empty secrets are preserved, including short
+ones; new automatically generated secrets still use 24 random bytes (48 hex
+characters). Placeholders and empty required secrets remain invalid. An empty
+optional Grafana override still means keep/generate the persisted secret. Native
+service password policies are unchanged. Do not use weak credentials outside the
+isolated synthetic demo. This change does not rotate any existing account.

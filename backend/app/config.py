@@ -54,8 +54,8 @@ class Settings(BaseSettings):
     @classmethod
     def reject_placeholder(cls, value: SecretStr) -> SecretStr:
         secret = value.get_secret_value()
-        if len(secret) < 12 or secret.upper().startswith("CHANGE_ME"):
-            raise ValueError("Set a unique secret of at least 12 characters")
+        if not secret.strip() or secret.strip().upper().startswith("CHANGE_ME"):
+            raise ValueError("Set a non-empty secret instead of a placeholder")
         return value
 
 
