@@ -1,208 +1,219 @@
-workspace "DevKnowledge AI" "Защищённая мультимодальная платформа корпоративных знаний. Проектная архитектура MVP и обозначенные целевые интеграции." {
+workspace "DevKnowledge AI" "Фактическая архитектура MVP; целевые интеграции явно отмечены." {
     !impliedRelationships false
-
     model {
-        employee = person "Участник проекта" "Разработчик, аналитик, архитектор: задаёт вопросы и проверяет источники."
-        curator = person "Ответственный за знания" "Загружает документы, управляет актуальностью и ACL."
-        operator = person "DevOps / ИБ" "Эксплуатация, наблюдаемость и аудит безопасности."
-
-        bitrix = softwareSystem "Битрикс24" "Корпоративные задачи и требования. В MVP — учебный JSON-экспорт." "External"
-        confluence = softwareSystem "Confluence" "Документация продукта. В MVP — экспорт Markdown." "External"
-        corporateFiles = softwareSystem "Файловое хранилище организации" "Исходные PDF, DOCX, PNG и Markdown." "External"
-
-        platform = softwareSystem "DevKnowledge AI" "Защищённый поиск корпоративных знаний, ответы с проверяемыми источниками и разграничение доступа." {
+        developer = person "Разработчик" "Вопросы по проекту, доступ к разрешённым ADR и источникам."
+        employee = person "Сотрудник" "Вопросы по проекту, ограниченная область доступа."
+        operator = person "Оператор / DevOps" "Подготовка корпуса, настройка IAM, эксплуатация и диагностика."
+        bitrix = softwareSystem "Битрикс24" "Учебный экспорт задач и требований; живой API не подключён." "External"
+        confluence = softwareSystem "Confluence" "Учебный экспорт документации; живой API не подключён." "External"
+        files = softwareSystem "Файловые источники" "PDF, DOCX, PNG, Markdown, JSON; локальный учебный корпус." "External"
+        erp = softwareSystem "ERP / корпоративные каналы" "Целевая интеграция; отсутствует в MVP." "Target,External"
+        platform = softwareSystem "DevKnowledge AI" "Защищённая мультимодальная платформа знаний: GraphRAG, проверяемые источники, локальные модели." {
             group "User Access" {
-                gateway = container "API Gateway" "HTTPS, маршрутизация и ограничение внешнего доступа." "Reverse proxy (выбор продукта открыт)" "Access"
-                frontend = container "Web UI" "Вопросы, ссылки на источники, управление документами." "Web frontend (выбор технологии открыт)" "Access"
-            }
-            group "Identity and Access" {
-                keycloak = container "Keycloak" "Внутренний IdP: OIDC, вход, токены, учётные записи и сессии." "Keycloak" "Access"
-                identityDb = container "Identity Database" "Учётные записи и состояние IAM, отдельный том и credentials." "PostgreSQL" "Data,Database"
+                frontend = container "Web UI / Reverse Proxy" "Чат, список проектов, источники; keycloak-js 26.2; proxy /api/v1." "Nginx 1.28 + HTML/JS" "Access"
+                keycloak = container "Identity Provider" "OIDC Authorization Code + PKCE S256; токены и учётные записи." "Keycloak 26.8.2" "Access"
             }
             group "Control Plane" {
-                backend = container "Backend" "JWT validation, RBAC/ACL, LangGraph, GraphRAG, ingestion, guardrails и жизненный цикл документов." "Python / FastAPI" "Control" {
-                    api = component "API Controllers" "REST API: принимает запросы; через IAM-адаптер и сервис прав формирует доверенный контекст для разрешённых операций." "FastAPI" "Control"
-                    authentication = component "Authentication Adapter" "Проверяет access token Keycloak: подпись, issuer, audience, expiry и тип; возвращает проверенную identity. Не хранит пароли и не выдаёт токены." "Python / OIDC JWT library (план)" "Control"
-                    auth = component "Authorization Service" "По проверенной identity определяет актуальные проектные роли, разрешённые источники, версии и операции; default deny. Не валидирует JWT." "Python" "Control"
-                    agent = component "Agent Runtime" "LangGraph State, маршрутизация, лимиты, условные переходы и завершение." "LangGraph" "Control"
-                    planner = component "Query Planner / Context Assessor" "Типизированные цели поиска, оценка достаточности, выбор разрешённого действия." "Python / LLM" "Control"
-                    tools = component "Tool Dispatcher" "Валидирует аргументы; вызывает только read-only инструменты из allowlist." "Python / Pydantic" "Control"
-                    retrieval = component "Knowledge Retrieval" "Векторный и точный поиск, Bounded BFS с проверкой каждого hop, объединение чанков." "Python" "Control"
-                    context = component "Context Builder" "Повторная авторизация, reranking, бюджет токенов, проверяемые ссылки." "Python" "Control"
-                    guard = component "Guardrails" "Проверяет вход, выход и ссылки на источники; блокирует обнаруженные нарушения." "Python" "Control"
-                    docs = component "Document Lifecycle" "Создание, версии, ACL, удаление, идемпотентный повтор, публикация готовой версии." "Python" "Control"
-                    ingestion = component "Ingestion Pipeline" "Парсинг, VLM, chunking, извлечение и проверка знаний, индексация." "Python" "Control"
-                    memory = component "Session Repository" "Изолированные сессии и метаданные; без автоматического повторного использования закрытых ответов." "Python" "Control"
-                    models = component "Model Clients" "Внутренние API генерации, VLM, embedding и reranker; таймауты." "Python" "Control"
-                    telemetry = component "Telemetry Adapter" "Метрики, трассировка узлов и инструментов без закрытого текста." "OpenTelemetry SDK" "Control"
+                backend = container "Query Backend" "Read-only HTTP API, JWT, ACL, LangGraph, retrieval и граница ответа." "Python 3.12 / FastAPI" "Control" {
+                    api = component "API Routers" "GET me/projects/access; POST query; validation 384 UTF-8 bytes." "app.api.* / FastAPI" "Control"
+                    authentication = component "AuthenticationAdapter" "JWKS, RS256, issuer, audience, expiry, Bearer; identity issuer/sub." "app.security.authentication / PyJWT" "Access"
+                    authorization = component "AuthorizationService" "current_scope, require_version; актуальные роли, ACL, версии; fail closed." "app.security.authorization" "Control"
+                    query = component "QueryService" "Запуск агента, final recheck, подтверждение coverage, ссылки; только публичный QueryResponse." "app.query_service" "Control"
+                    agent = component "EvidenceAgent" "Планирование, assessment, выбор evidence, verify, coverage, до 2 follow-ups." "app.agent.workflow / LangGraph" "Control"
+                    retrieval = component "RetrievalService" "ACL prefilter, lookup, bounded BFS, dedup, rerank, контекст 2560 bytes." "app.retrieval.search" "Control"
+                    repositories = component "Repositories" "Registry, graph, vector: параметризованные запросы и проверки доступа." "app.repositories.*" "Control"
+                    models = component "ModelClients" "LLM, VLM, embedding, reranker; фиксированные маршруты; локальный inference." "app.models.* / HTTPX" "Control"
+                    telemetry = component "Telemetry Adapter" "Query middleware, фиксированные labels/spans, без промптов/ответов." "app.telemetry / OTel SDK" "Observability"
+                }
+                bootstrap = container "Ingestion / Bootstrap CLI" "Миграции, регистрация, мультимодальная подготовка, публикация; доверенный оператор." "Python 3.12 / one-shot job" "Control" {
+                    boot = component "Bootstrap Orchestration" "Миграции, реальные IAM subject, advisory lock, seed/registered/complete markers." "infra/demo/bootstrap.py" "Control"
+                    register = component "SourceRegistry" "Регистрация версий и сохранение оригиналов." "app.ingestion.registration" "Control"
+                    batch = component "BatchBuilder" "Парсинг PDF/DOCX/PNG/MD/JSON, chunking, VLM, extraction, resolution, judge, embeddings." "app.ingestion.batch" "Control"
+                    publisher = component "Publisher" "Граф, векторы, отчёт; переключение active_version после успешной публикации." "app.ingestion.publication" "Control"
+                    ingmodels = component "ModelClients" "Локальные VLM/LLM и embedding при подготовке." "app.models.*" "Control"
+                    ingtelemetry = component "Ingestion Telemetry" "Стадии, результаты публикации, preview отдельно." "app.telemetry" "Observability"
                 }
             }
             group "Data Plane" {
-                registry = container "Document Registry" "Реестр идентификаторов issuer/sub, проектных ролей, ACL, активных версий и сессий." "PostgreSQL" "Data,Database"
-                graph = container "Knowledge Graph" "Сущности, отношения, тексты чанков и provenance." "Neo4j" "Data,Database"
-                vectors = container "Vector Index" "Эмбеддинги, chunk_id, версии и фильтры ACL." "Qdrant" "Data,Database"
-                originals = container "Хранилище оригиналов" "Защищённые исходные файлы для просмотра и повторной обработки." "Local volume" "Data,Storage"
-                llm = container "LLM / VLM Serving" "Генерация, извлечение знаний, анализ изображений; без доступа к БД." "Self-hosted OpenAI-compatible API" "Data,Model"
-                embeddings = container "Embedding Serving" "Векторизация запросов и фрагментов." "Self-hosted" "Data,Model"
-                reranker = container "Reranker Serving" "Ранжирование только разрешённых фрагментов." "Self-hosted" "Data,Model"
+                identityDb = container "Identity Database" "Отдельная БД Keycloak." "PostgreSQL 16" "Data,Database"
+                registry = container "Document Registry" "Источник истины: issuer/sub, роли, ACL, версии и lifecycle." "PostgreSQL 16" "Data,Database"
+                graph = container "Knowledge Graph" "Component, Decision, Document, Chunk; связи с provenance и текст чанков." "Neo4j 5.26" "Data,Database"
+                vectors = container "Vector Index" "Векторы 768d, метаданные версий и prefilter ACL." "Qdrant 1.13.4" "Data,Database"
+                originals = container "Originals Storage" "Оригиналы и артефакты обработки; не публичный файловый API." "Docker volume" "Data,Storage"
+                llm = container "LLM / VLM Serving" "Структурированная генерация, извлечение фактов и визуальный анализ." "vLLM 0.35 / Qwen3.5-4B AWQ" "Data,Model"
+                embedding = container "Embedding Serving" "Эмбеддинги запросов и чанков." "vLLM / Qwen3-Embedding-0.6B" "Data,Model"
+                reranker = container "Reranker Serving" "Ранжирует только разрешённые фрагменты." "vLLM / Qwen3-Reranker-0.6B" "Data,Model"
             }
             group "Observability" {
-                collector = container "Telemetry Collector" "Принимает и маршрутизирует безопасную телеметрию." "OpenTelemetry Collector" "Observability"
-                jaeger = container "Trace Storage / UI" "Хранение и просмотр трассировок." "Jaeger" "Observability"
-                prometheus = container "Metrics Storage" "Сбор и хранение метрик." "Prometheus" "Observability"
-                grafana = container "Dashboards" "Визуализация метрик." "Grafana" "Observability"
+                collector = container "Telemetry Collector" "OTLP, фильтрация атрибутов, экспорт трасс и метрик." "OpenTelemetry Collector" "Observability"
+                jaeger = container "Trace UI" "Локальные трейсы в ограниченной памяти." "Jaeger 2.23" "Observability"
+                prometheus = container "Metrics Storage" "Scrape Collector и трёх vLLM, локальная TSDB." "Prometheus 3.17" "Observability"
+                grafana = container "Dashboards" "Пять локальных дашбордов, вход оператора." "Grafana 13.4" "Observability"
             }
         }
-
-        // L1: явные связи, не выводятся автоматически из L2.
-        employee -> platform "Задаёт вопросы, получает ответы и ссылки"
-        curator -> platform "Загружает документы и управляет доступом"
-        operator -> platform "Эксплуатирует систему и проводит аудит"
-        curator -> corporateFiles "Получает исходные файлы"
-        curator -> bitrix "Получает экспорт задач для ручного импорта"
-        curator -> confluence "Получает экспорт документации"
-        platform -> bitrix "Целевой автоматизированный импорт; не в MVP" "" "Target"
-        platform -> confluence "Целевой автоматизированный импорт; не в MVP" "" "Target"
-
-        // L2: frontend обращается к API через gateway, не к БД.
-        employee -> gateway "Открывает UI и задаёт вопросы" "HTTPS"
-        curator -> gateway "Загружает документы и управляет доступом" "HTTPS"
-        gateway -> frontend "Отдаёт интерфейс" "HTTP / internal"
-        frontend -> gateway "Отправляет запросы API" "HTTPS"
-        gateway -> backend "Маршрутизирует запросы API" "HTTP / internal"
-        backend -> bitrix "Целевой API-импорт; не в MVP" "REST API" "Target"
-        backend -> confluence "Целевой API-импорт; не в MVP" "REST API" "Target"
-        gateway -> keycloak "Маршрутизирует вход OIDC (целевая схема)" "HTTPS" "Target"
-        frontend -> keycloak "Инициирует вход через браузер (Authorization Code + PKCE)" "OIDC / HTTP(S)"
-        backend -> keycloak "Получает JWKS по доверенному внутреннему адресу" "OIDC / HTTP(S)"
-        keycloak -> identityDb "Хранит учётные записи и сессии" "SQL"
-        operator -> keycloak "Управляет IAM через защищённую панель" "HTTP(S)"
-        backend -> registry "Проверяет актуальные права и версии; управляет реестром" "SQL"
-        backend -> graph "Обходит разрешённый граф; читает и записывает чанки" "Bolt / Cypher"
-        backend -> vectors "Индексирует и ищет с ACL-фильтрами" "REST / gRPC"
-        backend -> originals "Читает и сохраняет исходные файлы после авторизации" "Filesystem"
-        backend -> llm "Передаёт разрешённый контекст или материал ingestion" "Internal API"
-        backend -> embeddings "Получает эмбеддинги" "Internal API"
-        backend -> reranker "Ранжирует разрешённые чанки" "Internal API"
-        backend -> collector "Отправляет безопасные traces и metrics" "OTLP"
-        collector -> jaeger "Передаёт трассировки" "OTLP"
-        prometheus -> collector "Собирает опубликованные метрики" "HTTP scrape"
-        grafana -> prometheus "Запрашивает метрики" "HTTP API"
-        operator -> grafana "Просматривает метрики" "Защищённый доступ"
-        operator -> jaeger "Просматривает трассировки" "Защищённый доступ"
-
-        // L3: компоненты backend; все обращения к защищённым данным проходят через authorization.
-        gateway -> api "Передаёт запросы" "HTTP"
-        api -> authentication "Проверяет access token и получает подтверждённую identity" "Python call"
-        api -> auth "Проверяет проектные права по подтверждённой identity" "Python call"
-        api -> agent "Запускает запрос с доверенным контекстом" "Python call"
-        api -> docs "Вызывает операции с документами" "Python call"
-        api -> memory "Управляет сессией" "Python call"
-        memory -> auth "Проверяет владельца и права" "Python call"
-        memory -> registry "Читает и пишет метаданные сессий" "SQL"
-        authentication -> keycloak "Получает JWKS по настроенному адресу; интроспекция при необходимости (план)" "OIDC / HTTP(S)"
-        auth -> registry "Читает актуальные ACL, роли и active_version" "SQL"
-        agent -> guard "Валидирует вход и выход" "Python call"
-        agent -> planner "Планирует запрос и оценивает контекст" "Python call"
-        agent -> tools "Выполняет начальный и дополнительный поиск" "Python call"
-        agent -> context "Получает разрешённый контекст и ссылки" "Python call"
-        agent -> models "Генерирует ответ на разрешённом контексте" "Python call"
-        agent -> telemetry "Записывает безопасные события выполнения" "Python call"
-        planner -> models "Анализ вопроса и разрешённых знаний" "Python call"
-        planner -> context "Получает проверенный контекст для оценки" "Python call"
-        tools -> retrieval "Вызывает vector_search, lookup_entity, graph_search" "Python call"
-        tools -> telemetry "Фиксирует вызовы и время" "Python call"
-        retrieval -> auth "Проверяет ACL и версию до каждого перехода" "Python call"
-        retrieval -> vectors "Поиск с фильтрами разрешённых версий" "REST / gRPC"
-        retrieval -> graph "Параметризованные запросы, только разрешённые пути" "Bolt"
-        retrieval -> models "Получает embedding запроса" "Python call"
-        context -> retrieval "Получает чанки по ID" "Python call"
-        context -> auth "Перепроверяет актуальные права перед моделью" "Python call"
-        context -> models "Ранжирует доступные тексты" "Python call"
-        guard -> auth "Проверяет актуальность всех источников перед выдачей" "Python call"
-        docs -> auth "Проверяет право управлять документом" "Python call"
-        docs -> registry "Регистрирует версии, ACL, состояния; переключает active_version" "SQL"
-        docs -> originals "Сохраняет и читает оригиналы" "Filesystem"
-        docs -> ingestion "Индексирует подготовленную версию" "Python call"
-        docs -> graph "Удаляет устаревшие подтверждения" "Bolt"
-        docs -> vectors "Удаляет устаревшие векторы" "REST / gRPC"
-        ingestion -> originals "Читает файл зарегистрированной версии" "Python call"
-        ingestion -> models "VLM, extraction, judge, embeddings" "Python call"
-        ingestion -> graph "Записывает валидированные знания и provenance" "Bolt"
-        ingestion -> vectors "Записывает эмбеддинги и метаданные" "REST / gRPC"
-        ingestion -> telemetry "Метрики и статус индексации" "Python call"
-        models -> llm "Генерация и мультимодальный анализ" "Internal API"
-        models -> embeddings "Векторизация" "Internal API"
-        models -> reranker "Ранжирование" "Internal API"
-        telemetry -> collector "Безопасные traces и metrics" "OTLP"
-
-        // L4: проектная детализация одного компонента Agent Runtime.
-        codeState = element "AgentState" "TypedDict" "question, search_targets, candidate_ids, next_action, iteration, answer, citations" "Code"
-        codeCtx = element "AgentContext" "TypedDict" "user_id, session_id, project_id, limits; доверенный backend, без JWT и пароля" "Code"
-        codeRuntime = element "AgentRuntime" "Python module" "Компилирует StateGraph и запускает запрос" "Code"
-        codeRouter = element "route_next" "Python function" "Маршрутизация по достаточности контекста и бюджету; безопасное завершение" "Code"
-        codeBudget = element "ExecutionBudget" "Python class" "Лимиты итераций, времени и повторных вызовов" "Code"
-        codeNodes = element "AgentNodes" "Python module" "Узлы графа вызывают контракты retrieval, tools, guardrails и models" "Code"
-        codeRuntime -> codeState "Читает и обновляет" "Python call"
-        codeRuntime -> codeCtx "Получает доверенный контекст" "Python call"
-        codeRuntime -> codeRouter "Регистрирует условные переходы" "Python call"
-        codeRuntime -> codeNodes "Регистрирует узлы" "Python call"
-        codeRouter -> codeState "Читает состояние" "Python call"
-        codeRouter -> codeBudget "Проверяет лимиты" "Python call"
-        codeNodes -> codeState "Возвращает обновления" "Python call"
-        codeNodes -> codeCtx "Использует доверенный контекст" "Python call"
-        codeNodes -> codeBudget "Учитывает бюджет выполнения" "Python call"
-
-        // Дополнительная диаграмма интерфейсов безопасности, не отдельный уровень C4.
-        codeAuthentication = element "AuthenticationAdapter" "Python class" "validate_access_token; получает JWKS, проверяет claims" "Code"
-        codeIdentity = element "VerifiedIdentity" "Data class" "issuer, subject; без пароля и сырого access token" "Code"
-        codeAuth = element "AuthorizationService" "Python class" "current_scope, authorize_source, authorize_hop; без validate_token" "Code"
-        codeAccess = element "AuthorizationScope" "Data class" "user_id, project_id, разрешённые document_id/version; актуализируется при доступе" "Code"
-        codeApi = element "API dependency" "FastAPI function" "Получает токен, вызывает IAM-адаптер и проверку проектного доступа" "Code"
-        codeRetrieval = element "RetrievalService" "Python class" "vector_search, lookup_entity, graph_search, get_chunk" "Code"
-        codeEvidence = element "EvidenceRef" "Data class" "chunk_id, document_id, version, retrieval_methods" "Code"
-        codeBuilder = element "ContextBuilder" "Python class" "authorize, rerank, fit_budget, citations" "Code"
-        codeApi -> codeAuthentication "Проверяет токен" "Python call"
-        codeAuthentication -> codeIdentity "Возвращает проверенную identity" "Python call"
-        codeApi -> codeAuth "Проверяет проектный доступ" "Python call"
-        codeAuth -> codeIdentity "Использует проверенную identity" "Python call"
-        codeAuth -> codeAccess "Вычисляет актуальную область доступа" "Python call"
-        codeRetrieval -> codeAuth "Проверяет доступ и версии" "Python call"
-        codeRetrieval -> codeEvidence "Возвращает ссылки на evidence" "Python call"
-        codeBuilder -> codeEvidence "Использует" "Python call"
-        codeBuilder -> codeAuth "Перепроверяет права" "Python call"
+        codeQuery = element "QueryService.answer" "query_service.py" "Получает identity/project/question; проверяет scope и формирует ответ." "Code"
+        codeAgent = element "EvidenceAgent.run" "agent/workflow.py" "Создаёт StateGraph, guard, model/search helpers; invoke без checkpointer." "Code"
+        codeState = element "AgentState" "TypedDict" "question, plan, context, assessment, evidence_ids, histories, followups, trace." "Code"
+        codeContracts = element "Plan / Assessment / SearchDecision" "Pydantic contracts" "Типизированные данные и разрешённые действия; также Verification и QuestionCoverage." "Code"
+        codeNodes = element "plan / assess / select_evidence / verify / coverage" "Вложенные функции" "Структурированные вызовы LLM, выбор и проверка evidence." "Code"
+        codeSearch = element "initial / refine / followup" "Вложенные функции" "Начальный и ограниченный дополнительный поиск; refine выбирает действие." "Code"
+        codeGuard = element "guard / route" "Вложенные функции" "Повторная проверка scope, cooperative deadline, условное завершение." "Code"
+        codeResult = element "EvidenceResult" "Dataclass" "Контекст, scope, sufficient, stop_reason, followups и диагностические histories." "Code"
+        codeRetrieval = element "RetrievalService.retrieve" "retrieval/search.py" "Гибридный поиск; SearchLimits и Candidate." "Code"
+        codeLLM = element "LLM structured()" "app.models.llm" "Типизированный результат модели через локальный transport." "Code"
+        secDep = element "identity_dependency" "security/dependencies.py" "Извлекает bearer и возвращает подтверждённую identity." "Code"
+        secAuthn = element "AuthenticationAdapter.authenticate" "security/authentication.py" "Проверяет JWT; возвращает AuthenticatedIdentity." "Code"
+        secId = element "AuthenticatedIdentity" "security/identity.py" "Доверенный issuer и subject; без сырого JWT." "Code"
+        secAuthz = element "AuthorizationService" "security/authorization.py" "current_scope / require_version." "Code"
+        secScope = element "AccessScope / AuthorizedVersion" "security/access_scope.py" "Область доступа, разрешённые версии и ACL revisions." "Code"
+        secRegistry = element "RegistryRepository" "repositories/registry.py" "read_scope, read_citation_filename, list_projects." "Code"
+        secRetrieval = element "RetrievalService" "retrieval/search.py" "recheck, retrieve, lookup; проверки scope." "Code"
+        secQuery = element "QueryService.answer" "query_service.py" "Сверяет scope, пути, ссылки; final recheck." "Code"
+        developer -> platform "Вопросы и ссылки"
+        employee -> platform "Вопросы в пределах ACL"
+        operator -> platform "Подготовка и эксплуатация"
+        operator -> bitrix "Получает экспорт"
+        operator -> confluence "Получает экспорт"
+        operator -> files "Готовит корпус"
+        platform -> erp "Будущая интеграция" "API" "Target"
+        developer -> frontend "Чат и источники" "HTTP loopback"
+        employee -> frontend "Чат и источники" "HTTP loopback"
+        operator -> bootstrap "Запускает CLI" "Docker Compose"
+        files -> bootstrap "Локальные файлы" "Read-only mount"
+        frontend -> keycloak "Вход через браузер" "OIDC / PKCE"
+        frontend -> backend "Запросы с Bearer" "HTTP / reverse proxy"
+        backend -> keycloak "JWKS" "HTTP"
+        keycloak -> identityDb "Учётные записи" "JDBC"
+        operator -> keycloak "IAM admin" "HTTP loopback"
+        bootstrap -> keycloak "Читает реальные subject" "Admin API"
+        backend -> registry "Роли, ACL, версии, ссылки" "SQL"
+        backend -> graph "Разрешённые чанки и пути" "Bolt"
+        backend -> vectors "Поиск с ACL prefilter" "HTTP"
+        backend -> llm "Проверенный контекст" "HTTP"
+        backend -> embedding "Вектор запроса" "HTTP"
+        backend -> reranker "Разрешённые кандидаты" "HTTP"
+        backend -> collector "Безопасные метрики и traces" "OTLP/HTTP"
+        bootstrap -> registry "Регистрация и публикация" "SQL"
+        bootstrap -> graph "Пишет граф и provenance" "Bolt"
+        bootstrap -> vectors "Пишет эмбеддинги" "HTTP"
+        bootstrap -> originals "Читает/пишет оригиналы" "Filesystem"
+        bootstrap -> llm "VLM, extraction, judge" "HTTP"
+        bootstrap -> embedding "Векторы чанков" "HTTP"
+        bootstrap -> collector "Стадии ingestion" "OTLP/HTTP"
+        collector -> jaeger "Трассы" "OTLP"
+        prometheus -> collector "Scrape метрик" "HTTP"
+        prometheus -> llm "Scrape /metrics" "HTTP"
+        prometheus -> embedding "Scrape /metrics" "HTTP"
+        prometheus -> reranker "Scrape /metrics" "HTTP"
+        grafana -> prometheus "PromQL" "HTTP"
+        operator -> grafana "Дашборды" "HTTP loopback"
+        operator -> jaeger "Трейсы" "HTTP loopback"
+        operator -> prometheus "Targets / PromQL" "HTTP loopback"
+        frontend -> api "REST + bearer" "HTTP"
+        api -> authentication "Проверка JWT"
+        authentication -> keycloak "JWKS" "HTTP"
+        api -> authorization "Проектный доступ"
+        api -> repositories "Список проектов"
+        api -> query "Запрос"
+        query -> authorization "Scope + final recheck"
+        query -> agent "run"
+        query -> repositories "Имя источника"
+        agent -> retrieval "Поиск и recheck"
+        agent -> models "Структурированные вызовы"
+        retrieval -> authorization "ACL и active_version"
+        retrieval -> repositories "Поиск, lookup, BFS"
+        retrieval -> models "Embedding / rerank"
+        authorization -> repositories "read_scope"
+        repositories -> registry "SQL" "SQL"
+        repositories -> graph "Разрешённый граф" "Bolt"
+        repositories -> vectors "ACL prefilter" "HTTP"
+        models -> llm "Генерация" "HTTP"
+        models -> embedding "Векторизация" "HTTP"
+        models -> reranker "Ранжирование" "HTTP"
+        api -> telemetry "HTTP metrics"
+        agent -> telemetry "Node spans"
+        retrieval -> telemetry "Retrieval spans"
+        authorization -> telemetry "ACL metrics"
+        models -> telemetry "Model metrics"
+        telemetry -> collector "OTLP" "HTTP"
+        operator -> boot "Доверенный запуск" "CLI"
+        files -> boot "Manifest и файлы" "Filesystem"
+        boot -> registry "Миграции, seed, markers" "SQL"
+        boot -> keycloak "Получает subject" "Admin API"
+        boot -> register "Регистрирует"
+        boot -> batch "Готовит"
+        boot -> publisher "Публикует"
+        register -> registry "Версии" "SQL"
+        register -> originals "Оригиналы" "Filesystem"
+        batch -> originals "Читает через CLI"
+        batch -> ingmodels "Extraction / judge / embedding"
+        batch -> publisher "PreparedBatch"
+        publisher -> registry "Active version" "SQL"
+        publisher -> graph "VersionGraph" "Bolt"
+        publisher -> vectors "Embeddings" "HTTP"
+        publisher -> originals "Отчёт обработки" "Filesystem"
+        ingmodels -> llm "LLM / VLM" "HTTP"
+        ingmodels -> embedding "Embeddings" "HTTP"
+        batch -> ingtelemetry "Stage metrics"
+        publisher -> ingtelemetry "Publication metrics"
+        ingtelemetry -> collector "OTLP" "HTTP"
+        codeQuery -> codeAgent "run"
+        codeAgent -> codeState "StateGraph"
+        codeAgent -> codeNodes "Регистрирует"
+        codeAgent -> codeSearch "Регистрирует"
+        codeAgent -> codeGuard "Маршрутизация и лимиты"
+        codeNodes -> codeState "Читает / обновляет"
+        codeSearch -> codeState "Читает / обновляет"
+        codeNodes -> codeContracts "Валидирует"
+        codeSearch -> codeContracts "Валидирует"
+        codeNodes -> codeLLM "structured"
+        codeSearch -> codeRetrieval "retrieve"
+        codeSearch -> codeLLM "refine"
+        codeGuard -> codeRetrieval "recheck"
+        codeGuard -> codeState "Читает stop_reason"
+        codeAgent -> codeResult "Возвращает"
+        codeQuery -> codeResult "Проверяет"
+        secDep -> secAuthn "authenticate"
+        secAuthn -> secId "Возвращает"
+        secAuthz -> secId "Принимает"
+        secAuthz -> secRegistry "read_scope"
+        secAuthz -> secScope "Возвращает"
+        secRetrieval -> secAuthz "Проверяет ACL"
+        secQuery -> secAuthz "Final recheck"
+        secQuery -> secRegistry "read_citation_filename"
+        secRetrieval -> secScope "Фильтрует"
+        secQuery -> secScope "Сверяет"
     }
-
     views {
-        systemContext platform "C4_L1_Context" "Контекст системы: ручной импорт MVP и целевые интеграции (пунктир)." {
-            include employee curator operator platform bitrix confluence corporateFiles
+        systemContext platform "C4_L1_Context" "MVP: локальные экспортированные данные; ERP и корпоративные каналы — целевая интеграция." {
+            include developer employee operator platform bitrix confluence files erp
             autoLayout lr
-            title "C4 L1 — System Context | DevKnowledge AI"
+            title "C4 L1 — System Context"
         }
-        container platform "C4_L2_Container" "Проектные контейнеры MVP и целевой gateway; локальный bootstrap обращается к API и IAM напрямую. Развёртывание — отдельно." {
-            include employee curator operator gateway frontend keycloak identityDb backend registry graph vectors originals llm embeddings reranker collector jaeger prometheus grafana
+        container platform "C4_L2_Container" "Фактический MVP: Nginx в frontend; отдельный one-shot CLI; Control Plane / Data Plane." {
+            include developer employee operator files frontend keycloak identityDb backend bootstrap registry graph vectors originals llm embedding reranker collector jaeger prometheus grafana
             autoLayout lr
-            title "C4 L2 — Container | DevKnowledge AI"
+            title "C4 L2 — Containers"
         }
-        component backend "C4_L3_Agent" "Backend: аутентификация по токену, предметная авторизация, агент, retrieval и контекст." {
-            include gateway keycloak api authentication auth agent planner tools retrieval context guard memory models telemetry registry graph vectors llm embeddings reranker collector
+        component backend "C4_L3_Agent" "Компоненты backend: JWT, предметная авторизация, LangGraph, retrieval, проверка ответа." {
+            include frontend keycloak api authentication authorization query agent retrieval repositories models telemetry registry graph vectors llm embedding reranker collector
             autoLayout lr
-            title "C4 L3 — Agent and Retrieval"
+            title "C4 L3 — Query Backend"
         }
-        component backend "C4_L3_Ingestion" "Backend: аутентификация по токену, предметная авторизация, жизненный цикл и обработка источников." {
-            include gateway keycloak api authentication auth docs ingestion models telemetry registry graph vectors originals llm embeddings collector
+        component bootstrap "C4_L3_Ingestion" "Операторская CLI-подготовка и публикация; нет пользовательского ingestion API." {
+            include operator files keycloak boot register batch publisher ingmodels ingtelemetry registry originals graph vectors llm embedding collector
             autoLayout lr
-            title "C4 L3 — Ingestion and Document Lifecycle"
+            title "C4 L3 — Ingestion / Bootstrap"
         }
         custom "C4_L4_Code" {
-            title "C4 L4 — Agent Runtime (projected code)"
-            include codeState codeCtx codeRuntime codeRouter codeBudget codeNodes
+            include codeQuery codeResult codeAgent codeState codeGuard codeNodes codeSearch codeContracts codeLLM codeRetrieval
             autoLayout lr
+            title "C4 L4 — EvidenceAgent code"
         }
         custom "Security_Contracts" {
-            title "Supplementary — Security interfaces (projected code)"
-            include codeApi codeAuthentication codeIdentity codeAuth codeAccess codeRetrieval codeEvidence codeBuilder
+            include secDep secAuthn secId secQuery secAuthz secRetrieval secRegistry secScope
             autoLayout lr
+            title "Supplementary — Security contracts"
         }
         styles {
             element "Element" {
@@ -210,20 +221,19 @@ workspace "DevKnowledge AI" "Защищённая мультимодальная
                 background #e6eef8
                 color #17365d
                 stroke #315b89
-                fontSize 24
+                fontSize 22
             }
             element "Person" {
                 shape Person
                 background #dce7f6
             }
-            element "Software System" {
-                background #d7e8f7
-                stroke #1d4e89
-            }
             element "External" {
                 background #eeeeee
                 color #333333
                 stroke #777777
+            }
+            element "Access" {
+                background #dce7f6
             }
             element "Control" {
                 background #d7e8f7
@@ -246,20 +256,15 @@ workspace "DevKnowledge AI" "Защищённая мультимодальная
                 stroke #745093
             }
             element "Code" {
-                shape RoundedBox
                 background #f1e9f7
                 color #47315a
                 stroke #745093
-            }
-            element "Group" {
-                color #64748b
-                stroke #94a3b8
             }
             relationship "Relationship" {
                 color #64748b
                 style solid
                 thickness 2
-                fontSize 20
+                fontSize 18
             }
             relationship "Target" {
                 color #64748b
