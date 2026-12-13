@@ -1,7 +1,7 @@
 # ADR-011 — Identity and Access Management
 
 ## Status
-Accepted — проектное решение. Инфраструктурный bootstrap подготовлен; запуск Docker и интеграция JWT ещё не подтверждены.
+Accepted — реализовано и проверено на локальном MVP (2026-12-13); проверка целевого защищённого развертывания предстоит.
 
 ## Context
 Защищённая корпоративная платформа требует аутентификации, проверки доступа к проектам, документам, чанкам и отношениям графа. Локальная демонстрация должна работать без внешнего IdP. ADR-006 и ADR-008 сохраняют силу: актуальные проектные права и версии — в PostgreSQL.
@@ -16,12 +16,21 @@ Keycloak — внутренний IAM-компонент платформы. Rea
 Keycloak использует отдельный PostgreSQL-контейнер с собственным томом, credentials и приватной сетью. Это небольшое отклонение от предложения одной инстанции PostgreSQL, выбранное для изоляции и отсутствия миграции bootstrap-тома. Для целевого контура — TLS, штатный режим запуска, reverse proxy, защищённая админ-панель, Vault; start-dev и HTTP только локально. Образы и зависимости должны быть заранее доставлены для air-gapped эксплуатации. LDAP/MFA/кластеризация не входят в MVP.
 
 ### Backend component boundaries
-Authentication Adapter (Python / OIDC JWT library) validates Keycloak access tokens and returns a verified (issuer, subject). Authorization Service (Python) receives the verified identity, resolves current project roles and ACL in PostgreSQL, and enforces access to active evidence versions and operations. API controllers call both before protected operations; retrieval and context modules recheck authorization, not token issuance. Neither module stores passwords or issues tokens. Tokens are excluded from Agent State and model context. This is a logical component split inside one FastAPI container, not additional microservices. The library and introspection policy remain implementation choices.
+Authentication Adapter (Python / OIDC JWT library) validates Keycloak access tokens and returns a verified (issuer, subject). Authorization Service (Python) receives the verified identity, resolves current project roles and ACL in PostgreSQL, and enforces access to active evidence versions and operations. API controllers call both before protected operations; retrieval and context modules recheck authorization, not token issuance. Neither module stores passwords or issues tokens. Tokens are excluded from Agent State and model context. This is a logical component split inside one FastAPI container, not additional microservices. JWT validation uses PyJWT[crypto] with RS256; the introspection policy remains a production deployment decision.
 
 ## Consequences
 Плюсы: меньше собственного кода управления идентичностью; стандартный OIDC, отделение IAM от предметной авторизации. Минусы: два дополнительных контейнера, отдельный том, настройка issuer/JWKS, интеграционные тесты. Аутентификация не заменяет ACL графа.
 
 ## Verification
-Проверить docker compose config, запуск, discovery с ожидаемым issuer, вход двух пользователей через PKCE, корректный audience, отказ при невалидной подписи/issuer/audience/expiry, отключение пользователя и отзыв ACL в ходе запроса, изоляцию A/B. Bootstrap unit-тесты проверяют readiness с замокированными зависимостями; Docker, реальный вход и JWT пока не протестированы.
+Проверить docker compose config, запуск, discovery с ожидаемым issuer, вход двух пользователей через PKCE, корректный audience, отказ при невалидной подписи/issuer/audience/expiry, отключение пользователя и отзыв ACL в ходе запроса, изоляцию A/B. Bootstrap unit-тесты проверяют readiness с замокированными зависимостями. Локальный вход через Keycloak, JWT-защищённый API и разграничение доступа для developer/employee подтверждены на пилотных сценариях. Расширенные проверки остаются необходимыми.
 
 Справка: https://www.keycloak.org/getting-started/getting-started-docker ; https://www.keycloak.org/server/hostname ; https://www.keycloak.org/server/containers
+
+
+## Уточнение реализации: Web UI (2026-12-13)
+
+Для MVP выбран статический HTML/CSS/JavaScript с локально поставляемым keycloak-js 26.2.0, отдельным Nginx-контейнером и проксированием /api/v1/ в FastAPI по сети entry. Frontend опубликован только на 127.0.0.1:3000. Используется существующий публичный OIDC-клиент devknowledge-web, Authorization Code + PKCE S256, redirect URI http://localhost:3000/callback, web origin http://localhost:3000. Для выхода требуется разрешённый post-logout redirect http://localhost:3000/; в уже импортированном realm настройку выполняют вручную. Токены хранятся адаптером в памяти и обновляются перед запросами. Не сохранять токены и историю ответов в localStorage; временные данные протокола OIDC обрабатывает адаптер. Нет серверной памяти чата.
+
+Список проектов GET /api/v1/projects ограничен активными членствами и ролями проверенного пользователя. Frontend не является границей авторизации: backend проверяет права заново на каждый запрос. При смене проекта, сбросе сессии или выходе интерфейс очищает историю; уже полученные пользователем данные невозможно отозвать задним числом. Модельные ответы и метаданные источников отображаются как текст, без интерпретации HTML. Runtime не требует внешних CDN. Для production необходимы TLS и отдельная проверка сетевой изоляции, управления токенами и политики отзыва.
+
+Пять тестов API списка проектов прошли по подтверждению оператора. Скриншоты демонстрируют два пользовательских сценария и различие доступности закрытого ADR; подробности и оставшиеся проверки — [frontend experiment](../experiments/016-frontend.md).
