@@ -6,3 +6,10 @@ LangGraph StateGraph with request-local state and no checkpointing. Initial plan
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
 
 Next: live agent smoke, answer/citation stage, API and evaluation.
+
+## 16.2.2 — Live evidence smoke
+
+User confirmed all eight evidence-agent unit tests passed. Live smoke checks developer rationale, employee isolation for the same question, and an unsupported tariff question. Assertions cover initial hybrid retrieval, assessment, trace consistency, at most two followups, context budget, deduplication, and authorized chunks/paths. Quality checks require the developer's exact rationale and sufficient decision; employee and unknown tariff must be judged insufficient. Quality mismatches are reported after all cases, while ACL violations fail immediately. Operator-only post-JWT synthetic fixture; does not validate token authentication or answer generation, and does not expose passages. Live results pending.
+
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke
