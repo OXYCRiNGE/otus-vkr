@@ -52,3 +52,9 @@
 - Проверить, что User B не получает закрытое обоснование ADR-017 через граф и что оно не попадает в контекст модели.
 
 Решение проектное; результаты реализации и тестов будут зафиксированы отдельно.
+
+## Итоговая ревизия MVP — 2026-12-13
+
+**Реализация:** VersionGraph формирует детерминированные UUIDv5 для chunk_id и evidence_id; HAS_CHUNK создаётся доверенным кодом. Пять предметных типов допускаются Fact с проверкой направлений. Для HAS_DECISION и DEPENDS_ON создаётся отдельное identity evidence обоих концов; каждое ребро содержит source_chunk_id, project_id, document_id, version, acl_revision, allowed_roles; interaction_type только для DEPENDS_ON. Независимые подтверждения имеют разные evidence_id. Обход возможен в обоих направлениях, физические рёбра не дублируются.
+
+**Проверка:** [extraction](../experiments/003-fact-extraction-preview.md) — 18/18 тестов и 4/4 ожидаемые связи на финальном preview; [semantic review](../experiments/005-semantic-review-preview.md) — 17/17 тестов, ложная зависимость отклонена; [публикация и ACL](../experiments/009-corpus-indexing.md). Схема: [Knowledge Ontology](../schemas/knowledge-ontology.drawio). Результаты пилотные, не corpus-level precision/recall.

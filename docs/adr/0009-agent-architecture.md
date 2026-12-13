@@ -1,7 +1,7 @@
 # ADR-009 — Controlled Agentic Workflow
 
 ## Status
-Accepted — implemented and smoke-tested for the MVP query agent (2026-12-13). Public answer/citation API implemented and operator-tested; broader evaluation remains pending.
+Accepted — implemented and smoke-tested for the MVP query agent (2026-12-13). Public answer/citation API implemented and operator-tested; the bounded comparative evaluation and load series are recorded below.
 
 ## Context
 DevKnowledge AI answers questions about software development using a protected multimodal knowledge graph. OTUS requires a stateful agent with conditional transitions rather than a linear chain. The MVP must retrieve relevant evidence from Qdrant and Neo4j, enforce source-based ACL (ADR-006), and stop safely when evidence is insufficient. Ingestion remains a deterministic Python pipeline independent of the query agent.
@@ -65,3 +65,9 @@ The public API implements this boundary at POST /api/v1/query: return the final 
 Smaller structured contracts simplify individual tasks and diagnostics, at the cost of additional model calls and potentially greater latency. Semantic errors remain possible because all checks use the same model. ACL enforcement and citation validation are deterministic backend responsibilities, separate from semantic judgments.
 
 On commit 6f90487, 31/31 agent unit tests passed. All three synthetic live scenarios passed (developer with authorized rationale: 14.094 s; employee without accessible rationale: 22.797 s; unknown tariff: 7.398 s). ACL passed in all three. The coverage gate caught an employee draft incorrectly accepted by the source verifier. These results support the MVP decision, not a general reliability estimate. See [agent experiments](../experiments/012-agent-evidence-workflow.md).
+
+## Итоговая ревизия MVP — 2026-12-13
+
+**Итог MVP:** восемь узлов LangGraph, точные переходы на [State Machine](../schemas/langgraph-state-machine.drawio), до двух дополнительных поисков, cooperative 120 s и recursion_limit 32. Guard и final_recheck остаются детерминированной границей. Ответ — уже проверенный draft, без отдельной свободной генерации. Нормальная недостаточность evidence даёт HTTP 200 с пустыми sources; технические stop_reason/ошибки — 503, AccessDenied — 403. Нет persistent checkpointer, streaming или межзапросной памяти агента.
+
+**Результаты:** [evaluation 017](../experiments/017-evaluation.md) — GraphRAG status accuracy 20/20 основных прогонов, но ручной разбор 4 корректных + 1 частичный из 5 кейсов, не 100% семантическая точность. [Load results](../load-test-results.md) — 38/38 валидных ответов API; developer при 2 одновременных запросах 0,0967 RPS, среднее 19,6492 с. Расширение independent evaluation и production SLA остаются задачами развития.

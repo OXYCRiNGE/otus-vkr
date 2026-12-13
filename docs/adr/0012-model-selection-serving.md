@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for MVP — 2026-12-12.
+Accepted for MVP — 2026-12-12; integrated deployment and bounded load series confirmed 2026-12-13.
 
 ## Context
 
@@ -108,3 +108,11 @@ Retain local vLLM as default; allow explicitly configured approved corporate inf
 Для компенсации наблюдавшихся ограничений модели выбрана декомпозиция агентного процесса (ADR-009), а не увеличение размера модели. Последний локальный smoke-прогон прошёл все три сценария при сохранении исходной модели; это подтверждает работоспособность выбранного MVP на проверенных сценариях, но не гарантирует качество на произвольных вопросах или под нагрузкой.
 
 Опциональный корпоративный inference сохраняется как отдельная возможность настройки внутри согласованного периметра безопасности. Для LLM и VLM в рекомендуемом локальном профиле по-прежнему используется один экземпляр. Реальное подключение к корпоративному серверу не тестировалось.
+
+## Итоговая ревизия MVP — 2026-12-13
+
+**Итоговый runtime:** infra/compose.demo.yaml, три vLLM v0.35.0 на общей RTX 4070 12 GB: Qwen3.5-4B AWQ (LLM/VLM), Qwen3-Embedding-0.6B, Qwen3-Reranker-0.6B. GPU fractions 0.52/0.16/0.16; max model length 4096/4096/1024; max num seqs 1/4/1; reranker KV cache 256 MiB. Используются eager execution и отключённый prefix caching. Таблица host ports выше относится к первоначальному эксперименту: в интегрированном MVP inference endpoints внутренние, без published ports. Offline flags, локальный HF cache и allowlist ModelTransport; ALLOW_REMOTE_INFERENCE=false в demo. Поддержка согласованного корпоративного endpoint опциональна, не включена и не проверена в этом MVP.
+
+**Нагрузка:** [load results](../load-test-results.md) — 38/38 ответов по контракту; developer concurrency 1/2/4/8, RPS 0,0655/0,0967/0,1120/0,1237. Среднее время 15,2781 → 49,0484 с при росте concurrency 1 → 8. Это короткие closed-loop серии, не максимальный sustained throughput и не production SLA. GPU peak и причинный bottleneck по этому тесту не измерены. [Evaluation](../experiments/017-evaluation.md) фиксирует качество и задержку.
+
+**Ограничения:** [air-gap acceptance](../air-gap-testing.md) отложена, PASS не присвоен. Первичная подготовка требует доступных образов/весов; ревизии весов и digest образов не закреплены полностью. Offline runtime не равнозначен сертифицированной изоляции. Production sizing требует отдельного тестирования.

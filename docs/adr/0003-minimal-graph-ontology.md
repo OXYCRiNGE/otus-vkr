@@ -40,3 +40,9 @@
 ## Scope
 
 Конкретные отношения, свойства, идентификаторы, правила Entity Resolution, происхождение фактов и механизм ACL подлежат отдельному проектированию. Этот ADR фиксирует выбор подхода и состава типов узлов, а не утверждает окончательную схему Neo4j.
+
+## Итоговая ревизия MVP — 2026-12-13
+
+**Реализация:** четыре типа Neo4j: Document (project_id, document_id, version), Chunk (project_id, chunk_id), Component/Decision (project_id, entity_id). Текст и locator находятся в Chunk; канонические узлы не содержат закрытого обоснования или ACL. Связи, свойства и разрешения реализованы по ADR-004–006; см. [онтологию](../schemas/knowledge-ontology.drawio), [ER](../schemas/er-model.drawio), backend/app/graph_models.py и repositories/graph.py.
+
+**Проверка:** [batch preview](../experiments/006-batch-assembly-preview.md) — 5/5 unit tests, четыре ожидаемые архитектурные связи на пилотном изображении; [корпус](../experiments/009-corpus-indexing.md) и [GraphRAG evaluation](../experiments/017-evaluation.md) подтверждают применимость минимальной модели для проверенных сценариев. Не заявляется полнота произвольной предметной онтологии.

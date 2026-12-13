@@ -1,7 +1,7 @@
 # ADR-013 — Local Observability and Safe Telemetry
 
 ## Status
-Proposed — 2026-12-13, stage 20.1. Implementation and acceptance pending on feature/observability. Base: main a345095. No runtime changes in this ADR.
+Accepted — implemented and merged into main on 2026-12-13. Local transport and initial operator acceptance confirmed; remaining verification is explicitly deferred.
 
 ## Context
 DevKnowledge AI is a protected, local multimodal GraphRAG MVP. It already has a controlled LangGraph workflow, source-based ACL, three local vLLM instances (shared LLM/VLM, embedding, reranker) on one RTX 4070, and automated Compose bootstrap. Existing agent traces are in-memory node names, not distributed telemetry. OTUS requires OpenTelemetry tracing, Prometheus/Grafana metrics, a trace demonstration and a subsequent load report. The observability subsystem must not disclose protected evidence or consume GPU resources.
@@ -87,3 +87,9 @@ See [observability](../observability.md) and [load results](../load-test-results
 Collector-outage/recovery, ingestion-preview retry, UTF-8 corpus regression retry,
 complete dashboard validation and disconnected runtime remain unverified. This is
 acceptance of the architecture and implemented MVP, not certification of all tests.
+
+## Итоговая ревизия MVP — 2026-12-13
+
+**Итоговый runtime:** OTel Collector contrib 0.146.0 → Jaeger 2.23.0 для traces; Prometheus 3.17.0 scrape Collector :9464 и трёх vLLM; Grafana 13.4.0, пять provisioned dashboards. OTLP HTTP от Backend и операторского ingestion; фильтрация span/resource/metric attributes и событий. Не экспортируются промпты, исходный текст, ответы, JWT и source IDs через предусмотренные атрибуты; это allowlist, не универсальный PII sanitizer. Jaeger хранит до 1000 traces в памяти, Prometheus retention 24h/512MB, контейнерные memory ceilings. Порты оператора loopback; полноценный production access control ещё не реализован.
+
+**Проверка:** [observability](../observability.md) фиксирует PASS OTLP→Jaeger и OTLP→Collector→Prometheus, наблюдение трейсов, пяти scrape targets и пяти дашбордов, появление application counter после запроса. [Load results](../load-test-results.md) — 38/38 валидных ответов. Тесты отключения Collector/recovery, ingestion preview, повторная проверка кириллицы в corpus regression, полный набор populated dashboard panels и disconnected runtime не закрыты. Измеренная стоимость телеметрии под нагрузкой не заявляется. Решение Accepted не означает прохождение всей программы приёмки.
