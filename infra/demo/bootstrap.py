@@ -15,7 +15,8 @@ from app.health import check_dependencies
 from app.ingestion.manifest import load_demo
 from app.repositories.vector import VectorRepository
 
-ROOT = Path("/demo")
+MIGRATIONS = Path("/demo-migrations")
+NEO4J_SCHEMA = Path("/demo-neo4j")
 CORPUS = Path("/app/demo-data")
 EXPECTED = 15
 
@@ -64,7 +65,7 @@ def migrate(conn):
     with conn.transaction():
         exists = conn.execute("SELECT to_regclass('public.schema_migrations')").fetchone()[0]
         if exists is None:
-            conn.execute(sql_body(ROOT / "migrations/0001_registry.sql"), prepare=False)
+            conn.execute(sql_body(MIGRATIONS / "0001_registry.sql"), prepare=False)
         elif conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall() != [(1,)]:
             raise RuntimeError("Unexpected demo schema version")
         conn.execute("""CREATE TABLE IF NOT EXISTS demo_bootstrap (
@@ -103,7 +104,7 @@ def seed(conn):
         # Refuse unexpected populated DB rather than silently granting roles.
         if conn.execute("SELECT EXISTS (SELECT 1 FROM users UNION ALL SELECT 1 FROM projects)").fetchone()[0]:
             raise RuntimeError("Unmarked populated demo registry; refusing to seed")
-        body = sql_body(ROOT / "migrations/seed-demo.sql")
+        body = sql_body(MIGRATIONS / "seed-demo.sql")
         for role, value in subjects.items():
             body = body.replace(":'" + role + "_sub'", sql.Literal(value).as_string(conn))
         conn.execute(body, prepare=False)
@@ -114,7 +115,7 @@ def init_stores(settings):
     with GraphDatabase.driver(settings.neo4j_uri, auth=(
         settings.neo4j_user, settings.neo4j_password.get_secret_value()
     )) as driver:
-        script = (ROOT / "neo4j/0001_schema.cypher").read_text(encoding="utf-8")
+        script = (NEO4J_SCHEMA / "0001_schema.cypher").read_text(encoding="utf-8")
         script = re.sub(r"(?m)^\s*//.*$", "", script)
         with driver.session(database="neo4j") as session:
             for statement in script.split(";"):

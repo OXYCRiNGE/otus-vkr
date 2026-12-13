@@ -3,7 +3,7 @@ name: devknowledge-demo
 
 x-app: &app
   build: ../backend
-  entrypoint: ["/bin/sh", "/demo/run-app.sh"]
+  entrypoint: ["python", "/demo/run_app.py"]
   environment:
     PYTHONPATH: /app
     POSTGRES_HOST: postgres
@@ -289,8 +289,8 @@ services:
         condition: service_healthy
     volumes:
       - ./demo:/demo:ro
-      - ./migrations:/demo/migrations:ro
-      - ./neo4j:/demo/neo4j:ro
+      - ./migrations:/demo-migrations:ro
+      - ./neo4j:/demo-neo4j:ro
       - ../data:/app/demo-data:ro
       - originals_data:/app/originals
       - pg_secret:/secrets/pg:ro
@@ -306,7 +306,7 @@ services:
       bootstrap:
         condition: service_completed_successfully
     volumes:
-      - ./demo/run-app.sh:/demo/run-app.sh:ro
+      - ./demo/run_app.py:/demo/run_app.py:ro
       - originals_data:/app/originals
       - pg_secret:/secrets/pg:ro
       - neo_secret:/secrets/neo:ro
