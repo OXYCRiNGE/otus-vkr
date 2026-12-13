@@ -104,3 +104,18 @@ class RegistryRepository:
             return rows[0][0]
         except Exception:
             raise RegistryUnavailable() from None
+
+
+    def list_projects(self, identity):
+        """List only active memberships with project roles, not document metadata."""
+        try:
+            with self._connection() as conn:
+                return conn.execute("""SELECT p.project_id,p.name,array_agg(r.role_id ORDER BY r.role_id)
+                    FROM users u JOIN project_members m ON m.user_id=u.user_id
+                    JOIN projects p ON p.project_id=m.project_id
+                    JOIN project_member_roles r ON r.project_id=m.project_id AND r.user_id=m.user_id
+                    WHERE u.issuer=%s AND u.subject=%s AND u.is_active
+                    GROUP BY p.project_id,p.name ORDER BY p.project_id""",
+                    (identity.issuer,identity.subject)).fetchall()
+        except Exception:
+            raise RegistryUnavailable() from None

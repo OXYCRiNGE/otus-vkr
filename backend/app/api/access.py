@@ -1,6 +1,6 @@
 """Diagnostic endpoint for the authenticated user's own project access."""
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from pydantic import BaseModel
 from app.config import Settings, get_settings
 from app.repositories.registry import RegistryRepository, RegistryUnavailable
@@ -14,6 +14,10 @@ class ProjectAccess(BaseModel):
     roles: list[str]
 
 
+class ProjectSummary(ProjectAccess):
+    name: str
+
+
 def authorization_service(settings: Annotated[Settings, Depends(get_settings)]) -> AuthorizationService:
     return AuthorizationService(RegistryRepository(settings))
 
@@ -21,6 +25,19 @@ def authorization_service(settings: Annotated[Settings, Depends(get_settings)]) 
 def access_router(issuer: str) -> APIRouter:
     router = APIRouter(prefix='/api/v1', tags=['authorization'])
     current_identity = identity_dependency(issuer)
+
+    @router.get('/projects', response_model=list[ProjectSummary])
+    def projects(
+        response: Response,
+        identity: Annotated[AuthenticatedIdentity, Depends(current_identity)],
+        service: Annotated[AuthorizationService, Depends(authorization_service)],
+    ) -> list[ProjectSummary]:
+        response.headers["Cache-Control"]="no-store"
+        try:
+            rows=service.registry.list_projects(identity)
+            return [ProjectSummary(project_id=p,name=n,roles=list(r)) for p,n,r in rows]
+        except RegistryUnavailable:
+            raise HTTPException(503,"Authorization service unavailable") from None
 
     @router.get('/projects/{project_id}/access', response_model=ProjectAccess,
                 responses={401: {'description': 'Authentication required'},

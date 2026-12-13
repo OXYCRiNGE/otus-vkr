@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevKnowledge AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside>
+<div class="brand"><span class="brand-icon">DK</span><div>DevKnowledge <strong>AI</strong><small>Корпоративные знания</small></div></div>
+<div class="section-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+<label for="project">Проект</label>
+<select id="project" disabled></select>
+<div id="roles" class="muted"></div>
+<button id="clear" class="secondary" disabled>＋ Новый чат</button>
+<div class="bottom"><div class="privacy">Защищённый GraphRAG<br><small>Доступ к источникам проверяется сервером.</small></div>
+<div id="user"></div><button id="logout" class="secondary" hidden>Выйти</button></div>
+</aside>
+<main>
+<header><div><h1>Ассистент разработчика</h1><span id="status" role="status">Подключение к Keycloak…</span></div><span class="tag">LOCAL · MVP</span></header>
+<section id="welcome" class="welcome">
+<div class="hero-icon">DK</div>
+<h2>Знания команды — в одном месте</h2>
+<p>Задайте вопрос об архитектуре, технических решениях или документации проекта.</p>
+<button id="login" hidden>Войти через Keycloak</button>
+<div id="examples" class="examples" hidden>
+<button data-question="Почему Report Service перешёл на асинхронную обработку отчётов?">Почему изменили архитектуру отчётов?</button>
+<button data-question="С какими компонентами взаимодействует Report Service?">Связи между компонентами</button>
+<button data-question="Что происходит после трёх неуспешных попыток обработки отчёта?">Обработка ошибок и повторные попытки</button>
+</div>
+</section>
+<section id="messages" aria-live="polite" aria-label="История текущего чата"></section>
+<form id="composer" hidden>
+<label for="question" class="sr-only">Вопрос</label>
+<div class="input-row"><textarea id="question" rows="2" placeholder="Спросите о проекте…" required></textarea><button id="send" type="submit">Отправить</button></div>
+<div class="footnote"><span>Каждый вопрос обрабатывается отдельно. История не сохраняется на сервере.</span><span id="budget">0 / 384 байт</span></div>
+</form>
+</main>
+</div>
+</body></html>
