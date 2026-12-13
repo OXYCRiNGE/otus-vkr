@@ -6,7 +6,11 @@ stage 20.3b ingestion instrumentation authored, acceptance and dashboards pendin
 code, ACL and demo corpus are unchanged. Existing volumes are reused on the same Compose
 project; stop conflicting external stacks first. No new GPU reservations.
 
-From the repository root (PowerShell):
+From the repository root (PowerShell). Set UTF-8 output encoding before piping
+Python test files (Windows PowerShell may otherwise corrupt Cyrillic literals):
+
+    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
 
     git fetch origin
     git switch feature/observability
@@ -131,9 +135,9 @@ Other routes and ingestion remain uninstrumented; no claim of verified
 security or air-gap yet. Telemetry is not a readiness dependency.
 
     docker compose -f infra/compose.demo.yaml up -d --build --no-deps backend
-    Get-Content -Raw tests/test_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
-    Get-Content -Raw tests/test_query_api.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
-    Get-Content -Raw tests/test_evidence_agent.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_query_api.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_evidence_agent.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
 
 Run both demo roles in the UI; check service devknowledge-backend in Jaeger,
 actual span parentage and Prometheus metric names via {__name__=~"dk_.*"}.
@@ -181,13 +185,13 @@ Update the Collector (stage attribute allowlist) and rebuild only backend:
 
     docker compose -f infra/compose.demo.yaml up -d --no-deps --force-recreate otel-collector
     docker compose -f infra/compose.demo.yaml up -d --build --no-deps backend
-    Get-Content -Raw tests/test_ingestion_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
-    Get-Content -Raw tests/test_ingestion_batch.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
-    Get-Content -Raw tests/test_corpus_indexing.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_ingestion_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_ingestion_batch.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw -Encoding UTF8 tests/test_corpus_indexing.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
 
 Read-only preview with the real local model clients (no corpus or ACL writes):
 
-    docker compose -f infra/compose.demo.yaml exec -T backend python -m app.ingestion.telemetry_preview
+    docker compose -f infra/compose.demo.yaml exec -T backend python /demo/run_app.py python -m app.ingestion.telemetry_preview
 
 Select devknowledge-ingestion-preview in Jaeger; look for ingestion.preview and
 its child stages. Query dk_ingestion_duration_seconds_count in Prometheus after
@@ -223,3 +227,25 @@ series expire and reset; dashboards are diagnostics, not authoritative inventory
 Use Prometheus up to verify five targets; inspect metric names with
 {__name__=~"vllm:.*|dk_.*"}. Dashboard provisioning and live PromQL validation remain
 operator acceptance tasks; no successful runtime test claimed for stage 20.4.
+
+## Stage 20.5 — operator acceptance, first pass
+
+Operator screenshots show all five provisioned dashboards rendered, five of five
+Prometheus targets up, native vLLM queue/token/cache series present and idle,
+and an ingestion preview error series. API and agent panels showed No data in
+the selected 30-minute window; fresh query activity must be checked before
+accepting the live application dashboards. Tests: ingestion telemetry 5/5,
+ingestion batch 7/7, corpus indexing 3/4. The failed corpus test has Cyrillic
+literals and the actual exclusion logic is unchanged; Windows PowerShell pipe
+encoding is a hypothesis, not a verified root cause. Retest with explicit UTF-8.
+Read-only preview failed at Settings initialization because docker exec does not
+inherit secret variables injected by run_app.py into PID 1. Corrected the preview
+command to use the same existing launcher, without printing secrets or writing
+to the corpus. Both retests remain pending. No application code changed.
+
+After sending fresh questions, use Prometheus instant queries dk_http_requests_total
+and dk_http_requests_total{job="dk-application",exported_job="devknowledge-backend"}
+to distinguish missing export from a dashboard selector mismatch. A rate needs
+multiple scrapes; idle generation rate zero is normal, and TTFT is undefined
+without new generations in the rate window. Publication panels intentionally have
+no data when only a read-only preview runs. Do not replace missing data with zero.
