@@ -1,7 +1,7 @@
 # ADR-009 — Controlled Agentic Workflow
 
 ## Status
-Accepted — implemented and smoke-tested for the MVP query agent (2026-12-13). Public answer/citation API and broader evaluation remain pending.
+Accepted — implemented and smoke-tested for the MVP query agent (2026-12-13). Public answer/citation API implemented and operator-tested; broader evaluation remains pending.
 
 ## Context
 DevKnowledge AI answers questions about software development using a protected multimodal knowledge graph. OTUS requires a stateful agent with conditional transitions rather than a linear chain. The MVP must retrieve relevant evidence from Qdrant and Neo4j, enforce source-based ACL (ADR-006), and stop safely when evidence is insufficient. Ingestion remains a deterministic Python pipeline independent of the query agent.
@@ -58,7 +58,7 @@ An empty draft, empty selection, rejected verification or missing question cover
 
 The backend limits additional searches to two and uses a cooperative 120-second request budget checked between operations. This is not a hard interruption of a blocking inference call. One retry is allowed per transient ModelUnavailable generation failure; malformed model responses are not retried by that policy. The LangGraph recursion limit is 32. Retrieval limits are specified in ADR-010.
 
-The public API is the next implementation stage: return the final verified draft without a second unrestricted generation, resolve citations from authorized source records, recheck permissions, and do not expose rejected drafts or internal diagnostics. This is a planned API contract, not a claim that the endpoint already exists.
+The public API implements this boundary at POST /api/v1/query: return the final verified draft without a second unrestricted generation, resolve citations from authorized active source records, recheck permissions, and do not expose rejected drafts or internal diagnostics. The contract exposes status, answer and sources (filename, version, locator and nullable page). Insufficient evidence returns a neutral answer with no sources; known technical failures return HTTP 503. See [query API verification](../experiments/015-query-api.md) for operator-confirmed checks.
 
 ### Consequences and verification
 
