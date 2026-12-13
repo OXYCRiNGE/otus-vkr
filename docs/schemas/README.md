@@ -43,3 +43,12 @@ Draw.io — редактируемый XML; компоновка автомат�
 - Оригиналы связаны через file_ref. Telemetry хранится вне registry (Prometheus/Jaeger). Таблицы messages и audit_logs отсутствуют; не выдаём их за реализованные.
 
 Основание: infra/migrations/0001_registry.sql, backend/app/graph_models.py, repositories/{registry,graph,vector}.py и config.py. Визуальное открытие в Draw.io не выполнялось; связи проверены на наличие целевых элементов.
+
+## Data Flow Diagram
+
+[data-flow.drawio](data-flow.drawio) — две страницы, отражающие фактические потоки данных.
+
+- **Ingestion / публикация:** доверенная операторская регистрация исходника и ACL, сохранение оригинала, детерминированный parse/normalize, отдельные текстовая и визуальная ветви, extraction/resolution, проверка FactJudge, VersionGraph и embeddings. Только поддержанные факты публикуются; текстовые чанки сохраняются как evidence, visual chunks формируются из подтверждённых фактов. Publisher блокирует pending snapshot, очищает частичный staging этой версии, пишет и проверяет Neo4j/Qdrant, сохраняет отчёт. PostgreSQL transaction (READY + active_version) — точка видимости. Ошибка оставляет FAILED pending version невидимой. Реализована первичная публикация, не полноценный автоматический lifecycle обновления/удаления.
+- **Query / GraphRAG:** OIDC, JWT и входной контракт, актуальный scope, план, embedding, vector prefilter, ACL-aware exact/BFS, rerank разрешённых passages, evidence verification и coverage, до двух follow-up, final ACL и citation lookup. JWT не передаётся моделям; контекст ограничен 2560 UTF-8 bytes. Телеметрия асинхронна, без закрытого содержимого. Пунктирные обмены с ↔ обозначают объединённые request/response flows; это DFD, а не порядок отдельных вызовов (см. Sequence).
+
+Основание: backend/app/ingestion/{registration,parsers,visual,batch,publication}.py, agent/workflow.py, retrieval/search.py, query_service.py, repositories и telemetry.py. Подготовительные задачи окружения исключены. Проверены endpoints связей; визуальное открытие в Draw.io не выполнялось.
