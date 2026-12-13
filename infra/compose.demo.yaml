@@ -59,6 +59,8 @@ services:
   secrets-init:
     image: python:3.12-slim
     command: ["python", "/demo/generate_secrets.py"]
+    environment:
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
     network_mode: none
     volumes:
       - ./demo/generate_secrets.py:/demo/generate_secrets.py:ro
@@ -375,7 +377,7 @@ services:
       prometheus:
         condition: service_started
     environment:
-      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD__FILE: /secrets/grafana/value
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"

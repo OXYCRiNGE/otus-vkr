@@ -39,15 +39,40 @@ up{job="vllm"} and inspect actual exposed names (no assumption that pooling
 models emit generation metrics).
 
 Jaeger: http://localhost:16686 — after a query, select devknowledge-backend.
-Grafana: http://localhost:3001 — admin password is generated and retained in
-a dedicated local volume; retrieve only in the operator's terminal:
+Grafana: http://localhost:3001 — admin credentials can be specified in the
+optional local infra/.env (ignored by Git). Add these settings using your own
+unique password (at least 12 characters, no surrounding whitespace):
+
+    GRAFANA_ADMIN_USER=admin
+    GRAFANA_ADMIN_PASSWORD='your-unique-local-password'
+
+Use --env-file infra/.env from the repo root:
+
+    docker compose --env-file infra/.env -f infra/compose.demo.yaml up -d
+
+Without an override secrets-init keeps the persisted password, or generates
+a random one on a fresh volume. The configured password is written to the
+dedicated local secret volume and Grafana consumes it through __FILE.
+The init container environment is visible to local Docker admins; do not
+share docker compose config output or the local .env.
+
+For an existing Grafana database, initial admin settings do not rename users
+or change passwords. Keep the existing login admin. To apply a new password
+without deleting dashboards or users, run:
+
+    docker compose --env-file infra/.env -f infra/compose.demo.yaml run --rm --no-deps secrets-init
+    docker compose --env-file infra/.env -f infra/compose.demo.yaml exec -T grafana sh -c 'grafana cli --homepath /usr/share/grafana --config /etc/grafana/grafana.ini --configOverrides cfg:default.paths.data=/var/lib/grafana admin reset-admin-password --password-from-stdin < /secrets/grafana/value'
+
+The reset targets the existing default admin account; it does not change the
+login name. The secret is not passed as a CLI argument. Changing .env later
+requires repeating the reset for an existing database. Retrieve the configured
+initial/reset secret only locally if needed:
 
     docker compose -f infra/compose.demo.yaml exec -T grafana cat /secrets/grafana/value
 
-Do not paste the password into chat, screenshots or logs. On first boot Grafana
-initializes admin with this secret; subsequent boots preserve Grafana's database.
-Prometheus and Jaeger data sources are pre-provisioned. Test using Grafana Explore
-or Data sources; dashboards arrive at stage 20.4.
+Do not paste passwords into chat, screenshots or logs. The file may differ
+from the actual account password if changed separately in the Grafana UI.
+Prometheus and Jaeger data sources and the five dashboards are pre-provisioned.
 
 ## Synthetic OTLP transport smoke check
 
