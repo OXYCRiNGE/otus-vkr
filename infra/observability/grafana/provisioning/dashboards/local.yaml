@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: DevKnowledge AI
+    orgId: 1
+    folder: DevKnowledge AI
+    folderUid: devknowledge-ai
+    type: file
+    disableDeletion: false
+    editable: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /opt/dk-dashboards

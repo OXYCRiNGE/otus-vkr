@@ -171,3 +171,30 @@ Full publication/visual-stage integration is not proven by this text preview;
 mocked tests cover publication success/failure and existing tests cover visual
 batch assembly. Author did not run Docker. Do not reset the corpus merely to
 create monitoring data. Dashboard design must distinguish preview from real jobs.
+
+## Stage 20.4 — provisioned Grafana dashboards
+
+Five version-controlled dashboards in folder DevKnowledge AI are loaded from JSON
+by a file provider. Grafana keeps existing database and generated admin credentials.
+No UI import, public dashboard sharing, new network or GPU dependency. Dashboard
+queries use the provisioned Prometheus datasource UID dk-prometheus and Jaeger UI
+link. Query telemetry selects exported_job=devknowledge-backend; ingestion and
+preview are distinct. Rates use $__rate_interval; histogram quantiles are
+estimates, and missing telemetry stays No data rather than invented values.
+
+Dashboard UIDs: dk-api, dk-agent, dk-inference, dk-security, dk-ingestion.
+Native vLLM metric names follow https://docs.vllm.ai/en/stable/usage/metrics/;
+exact v0.35.0 names and histogram suffixes must be checked against local scrape.
+Pooling services may not expose generation metrics. No DCGM or GPU utilization
+exporter is installed; KV cache does not measure GPU memory occupancy. API
+throughput is completed queries per second, not capacity certification.
+
+    docker compose -f infra/compose.demo.yaml up -d --no-deps --force-recreate grafana
+
+Open http://localhost:3001/dashboards and the DevKnowledge AI folder. Generate
+queries under both roles, select last 30 minutes, check panels and units. Run
+previous ingestion tests and read-only preview; no forced re-index. Ingestion CLI
+series expire and reset; dashboards are diagnostics, not authoritative inventory.
+Use Prometheus up to verify five targets; inspect metric names with
+{__name__=~"vllm:.*|dk_.*"}. Dashboard provisioning and live PromQL validation remain
+operator acceptance tasks; no successful runtime test claimed for stage 20.4.

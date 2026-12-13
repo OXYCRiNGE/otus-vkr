@@ -389,6 +389,8 @@ services:
       - grafana_secret:/secrets/grafana:ro
       - grafana_data:/var/lib/grafana
       - ./observability/grafana/provisioning/datasources/local.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro
+      - ./observability/grafana/provisioning/dashboards/local.yaml:/etc/grafana/provisioning/dashboards/local.yaml:ro
+      - ./observability/grafana/dashboards:/opt/dk-dashboards:ro
     ports: ["127.0.0.1:3001:3000"]
     networks: [observability, operator_ui]
     mem_limit: 384m
