@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# Local measurement outputs (curated aggregate report belongs in docs)
+reports/load/
