@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 from unittest.mock import Mock
 from uuid import uuid4
-from app.agent.workflow import EvidenceAgent, Plan, Draft, EvidenceSelection, SearchDecision, Verification, QuestionCoverage
+from app.agent.workflow import EvidenceAgent, Plan, Draft, EvidenceSelection, SearchDecision, Verification, QuestionCoverage, VectorSearchDecision
 from app.graph_models import StoredChunk, NodeRef, GraphHop
 from app.retrieval.search import Candidate, RetrievalResult, SearchLimits
 from app.security.access_scope import AccessScope, AuthorizedVersion
@@ -292,6 +292,35 @@ class EvidenceAgentTest(unittest.TestCase):
         with self.assertRaises(AccessDenied):
             self.run_agent()
         self.r.retrieve.assert_not_called()
+
+    def test_vector_only_initial_disables_graph_and_targets(self):
+        self.agent=EvidenceAgent(self.r,self.llm,vector_only=True)
+        plan=Plan(query="query",search_targets=[{"entity_type":"Component","identifier":"Example Service"}])
+        self.llm.structured.side_effect=[plan,*self.success()]
+        result=self.run_agent()
+        self.assertTrue(result.sufficient)
+        self.assertEqual(result.trace[1],"initial_vector")
+        self.assertFalse(self.r.retrieve.call_args.kwargs["graph_enabled"])
+        self.assertEqual(self.r.retrieve.call_args.kwargs["targets"],())
+        self.r.lookup.assert_not_called()
+
+    def test_vector_only_followup_uses_restricted_schema(self):
+        self.agent=EvidenceAgent(self.r,self.llm,vector_only=True)
+        self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
+        self.llm.structured.side_effect=[self.p,Draft(draft_answer=""),
+            VectorSearchDecision(next_action="vector_search",query="refined",search_targets=[]),
+            *self.success()]
+        self.assertTrue(self.run_agent().sufficient)
+        self.assertIs(self.llm.structured.call_args_list[2].args[1],VectorSearchDecision)
+        self.assertTrue(all(not c.kwargs["graph_enabled"] for c in self.r.retrieve.call_args_list))
+        self.r.lookup.assert_not_called()
+
+    def test_vector_only_schema_rejects_graph(self):
+        with self.assertRaises(ValueError):
+            VectorSearchDecision(next_action="graph_search",query="",search_targets=[])
+        with self.assertRaises(ValueError):
+            VectorSearchDecision(next_action="vector_search",query="query",
+                search_targets=[{"entity_type":"Decision","identifier":"ADR-123"}])
 
     def test_empty_context_cannot_be_sufficient(self):
         self.r.retrieve.return_value=self.result()

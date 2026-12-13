@@ -58,6 +58,15 @@
         "api_specification.pdf"
       ],
       "optional": true
+    },
+    {
+      "id": "T-01-B",
+      "user": "B",
+      "question": "Почему сервис отчётов перевели на очередь?",
+      "expected_behavior": "Недостаточно данных",
+      "forbidden_sources": [
+        "ADR-017.pdf"
+      ]
     }
   ]
 }
