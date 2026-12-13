@@ -14,7 +14,7 @@ class RerankerClient:
     def __init__(self, transport: ModelTransport):
         self.transport = transport
 
-    def rerank(self, query: str, documents: list[str], top_n=4):
+    def rerank(self, query: str, documents: list[str], top_n=4, *, instruction=None):
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Empty query")
         if type(top_n) is not int or top_n < 1:
@@ -23,12 +23,17 @@ class RerankerClient:
             not isinstance(d, str) or not d.strip() for d in documents
         ):
             raise ValueError("Invalid passages")
+        if instruction is not None and (not isinstance(instruction,str)
+                or not instruction.strip() or len(instruction.encode("utf-8"))>512):
+            raise ValueError("Invalid reranker instruction")
         if not documents:
             return []
         limit = min(top_n, len(documents))
-        result = self.transport.request("POST", "/rerank", {
-            "model": self.transport.model, "query": query,
-            "documents": documents, "top_n": limit})
+        payload = {"model": self.transport.model, "query": query,
+                   "documents": documents, "top_n": limit}
+        if instruction is not None:
+            payload["instruction"] = instruction
+        result = self.transport.request("POST", "/rerank", payload)
         try:
             rows = result["results"]
             if not isinstance(rows, list) or len(rows) != limit:

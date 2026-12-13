@@ -107,6 +107,16 @@ class ModelClientTest(unittest.TestCase):
         c = RerankerClient(transport(lambda r: httpx.Response(200, json={"results":rows})))
         self.assertEqual([r.index for r in c.rerank("q", ["a","b"], 2)], [0,1])
 
+    def test_rerank_instruction(self):
+        def handler(r):
+            payload=json.loads(r.content)
+            self.assertEqual(payload["instruction"],"Find evidence")
+            return httpx.Response(200,json={"results":[{"index":0,"relevance_score":0.5}]})
+        c=RerankerClient(transport(handler))
+        self.assertEqual(c.rerank("q",["a"],instruction="Find evidence")[0].index,0)
+        with self.assertRaises(ValueError):
+            c.rerank("q",["a"],instruction=" ")
+
     def test_invalid_rerank(self):
         for idx in (0, 2, True):
             rows = [{"index":0,"relevance_score":0.9},{"index":idx,"relevance_score":0.1}]

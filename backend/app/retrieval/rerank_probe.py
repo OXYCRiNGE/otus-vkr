@@ -23,7 +23,7 @@ QUESTIONS = (
 )
 
 
-def main():
+def load_fixture():
     settings = get_settings()
     with SourceRegistry(settings)._connection() as conn:
         conn.execute("SET TRANSACTION READ ONLY")
@@ -65,6 +65,12 @@ def main():
                 for p in c.paths)}
     if not expected:
         raise RuntimeError("Expected explanation absent from candidate set")
+    return identity, service, models, result, names, expected
+
+
+def main():
+    identity, service, models, result, names, expected = load_fixture()
+    candidates = result.candidates
     texts = [c.chunk.text for c in candidates]
     print("Candidates:",len(candidates),"expected explanations:",len(expected))
     print("Model:",models.reranker.transport.model)

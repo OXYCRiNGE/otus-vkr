@@ -10,3 +10,18 @@ Run from infra after updating the branch:
     docker compose -f compose.yaml exec backend python -m app.retrieval.rerank_probe
 
 Operator-only synthetic fixture; uses the seeded developer identity at the trusted post-JWT boundary, authorized registry metadata and scope rechecks before/after scoring. Outputs restricted synthetic passages to the operator console, not application logs or client responses. Do not use this diagnostic on real customer material. No database writes, model replacement, template changes or retrieval policy changes. Results pending local execution. Later experiments can evaluate instruction changes and alternative models with a frozen candidate set; neither is implemented here.
+
+## Observed results
+
+Original, simplified, search-terms and English queries ranked the correct explanation 29th, 24th, 28th and 23rd of 30 respectively. Scores 0.00377233, 0.00995981, 0.01277318, 0.01733563; elapsed 0.538, 0.506, 0.517, 0.496 seconds. All missed top 5 and top 10. The first-ranked task names the change but does not explain its reason. One question only; does not establish model-wide quality.
+
+## Factorial follow-up
+
+Hold the candidate set and original query fixed in one run. Compare baseline, custom instruction, graph-enriched passages, and both changes. Enrichment uses already-authorized graph paths, preserves direction, limits graph context to 384 UTF-8 bytes and retains original chunk. No gold labels are used in model inputs. No production policy changes. The optional instruction is sent through vLLM's instruction request field; installed-version forwarding remains to be verified. Equal score vectors trigger a warning rather than a claim about instruction quality. API failure is reported separately. Graph enrichment may add noise; shortest discovery paths may omit useful alternatives. No inference that the 0.6B model is adequate across questions from this experiment alone.
+
+    python -m unittest discover -s ../tests -p test_model_clients.py -v
+    python -m unittest discover -s ../tests -p test_rerank_context_probe.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.retrieval.rerank_context_probe
+
+All new tests and live comparisons pending. No reindexing, GPU changes, model restarts or additional models required.
