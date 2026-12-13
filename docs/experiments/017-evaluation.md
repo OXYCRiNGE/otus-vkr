@@ -72,4 +72,18 @@ The T-01 graph answer contains both timing facts and describes the transition to
 
 Qualitative comparison against the specified gold facts: for the five primary cases, vector has three correct outcomes (T-04 and two refusals) and two false abstentions; graph has four correct outcomes (T-01, T-04 and two refusals) and one partial response. This is an answer-level review against the case expectations, not a complete claim-by-claim faithfulness audit of original cited passages. Status accuracy is not semantic accuracy. No evidence of restricted ADR leakage on the tested employee case; no invented tariff. These checks are not a general security certification.
 
-Decision: retain GraphRAG for the MVP because the improvement in authorized evidence retrieval and coverage outweighs the additional latency for this interactive knowledge workload. Preserve unresolved T-03 and T-09 limitations rather than tuning to the evaluation questions. Expand independent test cases and improve multi-relation coverage and version-aware conflict handling in later work. Full automatic unit-test log (34 agent + 7 evaluation + 21 query tests) has not been supplied for this branch; do not claim these 62 tests passed. Raw exports remain with the operator.
+Decision: retain GraphRAG for the MVP because the improvement in authorized evidence retrieval and coverage outweighs the additional latency for this interactive knowledge workload. Preserve unresolved T-03 and T-09 limitations rather than tuning to the evaluation questions. Expand independent test cases and improve multi-relation coverage and version-aware conflict handling in later work. Regression tests were subsequently confirmed by the operator's local verbose unittest output (see below). Raw exports remain with the operator.
+
+
+## Regression verification — 2026-12-13
+
+Local PowerShell / Python virtual environment, evaluation branch:
+
+| Test suite | Passed | Duration (s) |
+|---|---:|---:|
+| test_evidence_agent.py | 34/34 | 0.414 |
+| test_evaluation.py | 7/7 | 0.001 |
+| test_query_api.py | 21/21 | 0.121 |
+| Total | 62/62 | 0.536 |
+
+All individual tests in the supplied output are marked ok; the agent and evaluation suites also show the final OK summary. The supplied query API output ends after the 21-test timing line. These are targeted regression tests, not the entire project test suite. Together with the 48 observed evaluation runs, they satisfy the evaluation-stage acceptance check. The documented limitations remain unchanged.
