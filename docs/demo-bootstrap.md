@@ -62,3 +62,23 @@ Acceptance pending: clean-volume launch on the actual NVIDIA/Windows environment
 two browser logins/logout, developer rationale with ADR-017, employee denial without
 restricted metadata, restart persistence, and negative/retry tests. This change has
 not been run with Docker in the authoring environment.
+
+## Local login recovery
+
+Chat uses the canonical http://localhost:3000 origin. Opening 127.0.0.1:3000
+redirects to that address before beginning PKCE; Swagger on port 8000 accepts
+both exact loopback callback addresses. Keycloak issuer stays localhost:8080.
+No wildcard redirect origins, password grants or authentication bypass.
+Existing realm imports are not overwritten on restart. If the existing web
+client needs its redirect configuration repaired, run from the repository root:
+
+    docker compose -f infra/compose.demo.yaml run --rm --no-deps bootstrap python /demo/repair_oidc.py
+    docker compose -f infra/compose.demo.yaml up -d --build --no-deps frontend
+
+The one-shot operator script updates only web-client redirect URIs, origins and
+PKCE/logout attributes, verifying the result. It uses the persisted demo admin
+secret and does not reset passwords, recreate users, change subject IDs, or
+reseed/reindex any database. If admin credentials were manually changed or the
+client's security configuration differs, it fails instead of resetting the realm.
+Close any stale login tabs and start a new browser session at localhost:3000.
+Browser and OAuth flow acceptance after this repair remain pending.

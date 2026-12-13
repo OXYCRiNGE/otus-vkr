@@ -16,14 +16,17 @@
       "implicitFlowEnabled": false,
       "redirectUris": [
         "http://localhost:8000/docs/oauth2-redirect",
+        "http://127.0.0.1:8000/docs/oauth2-redirect",
         "http://localhost:3000/callback"
       ],
       "webOrigins": [
         "http://localhost:8000",
+        "http://127.0.0.1:8000",
         "http://localhost:3000"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/"
       },
       "protocolMappers": [
         {
