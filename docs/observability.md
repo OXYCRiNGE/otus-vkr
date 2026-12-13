@@ -1,7 +1,7 @@
 # Observability infrastructure (stage 20.2)
 
 Status: operator confirmed transport smoke PASSED on 2026-12-13 after the fix.
-Stage 20.3a query instrumentation authored; runtime acceptance and dashboards pending. The existing model parameters, application
+Stage 20.3a query instrumentation verified by operator; span-volume refinement and dashboards pending. The existing model parameters, application
 code, ACL and demo corpus are unchanged. Existing volumes are reused on the same Compose
 project; stop conflicting external stacks first. No new GPU reservations.
 
@@ -112,3 +112,22 @@ security or air-gap yet. Telemetry is not a readiness dependency.
 Run both demo roles in the UI; check service devknowledge-backend in Jaeger,
 actual span parentage and Prometheus metric names via {__name__=~"dk_.*"}.
 No Docker execution by author. Test exporter outage and canaries before merge.
+
+### Operator verification and trace-volume refinement (2026-12-13)
+
+Operator supplied results for commit 4e295a7: telemetry 5/5, query API 21/21,
+evidence agent 34/34 (60/60 total). Jaeger screenshot shows four traces, with
+332 and 1007 spans in two longer traces (7.0 s and 26.9 s). Prometheus screenshot
+shows 373 matching time series, four successful authentication checks and 1198
+successful current_scope calls. This confirms real application telemetry; not a
+load test or proof that every exported span arrived. High span volume motivates
+retaining all current_scope/require_version counters and duration histograms but
+omitting spans for successful hot-path checks. Failure events still create sanitized
+spans (duration of the check is recorded in the histogram, not the failure span).
+Authentication, final rechecks, agent nodes, retrieval and model spans stay visible.
+No change to ACL enforcement or model inputs. Added a synthetic 1000-check
+regression asserting all checks counted and no successful scope spans emitted.
+Refinement not yet executed by author; rerun telemetry/API/agent tests and a fresh
+query to compare trace sizes. Existing Jaeger history is not changed. Remaining:
+all-target scrape check, exporter outage, ingestion telemetry, dashboards and final
+integration acceptance.

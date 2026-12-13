@@ -167,6 +167,21 @@ def observed(group,operation):
         def wrapped(*args,**kwargs):
             if _runtime is None:
                 return fn(*args,**kwargs)
+            # Hot-path scope checks retain metrics for every invocation.
+            # Successful checks need no individual span; failures remain visible.
+            if group=="access" and operation in ("current_scope","require_version"):
+                started=monotonic()
+                outcome="ok"
+                try:
+                    return fn(*args,**kwargs)
+                except BaseException as exc:
+                    outcome=_outcome(exc)
+                    with _span("access."+operation,{"dk.operation":operation}) as span:
+                        _finish(span,outcome)
+                    raise
+                finally:
+                    _record(metric,monotonic()-started,{key:operation})
+                    _record("dk_access_checks",1,{key:operation,"outcome":outcome},True)
             with _timed(group+"."+operation,metric,{key:operation},
                         {"dk."+key:operation},access=group=="access"):
                 return fn(*args,**kwargs)

@@ -97,6 +97,24 @@ class TelemetryTest(unittest.TestCase):
         with patch.object(self.runtime.tracer,"start_as_current_span",side_effect=RuntimeError(CANARY)):
             self.assertEqual(original(CANARY),CANARY)
 
+    def test_repeated_scope_checks_keep_metrics_without_span_flood(self):
+        calls=[]
+        @t.observed("access","current_scope")
+        def check():
+            calls.append(1)
+            return True
+        for _ in range(1000):
+            self.assertTrue(check())
+        self.assertEqual(len(calls),1000)
+        self.assertEqual(len(self.exporter.get_finished_spans()),0)
+        data=self.reader.get_metrics_data()
+        points=[p for r in data.resource_metrics for s in r.scope_metrics
+                for m in s.metrics if m.name=="dk_access_checks"
+                for p in m.data.data_points]
+        self.assertEqual(len(points),1)
+        self.assertEqual(points[0].value,1000)
+        self.assertEqual(points[0].attributes["outcome"],"ok")
+
     def test_unknown_label(self):
         with self.assertRaises(ValueError):
             t.observed("agent",CANARY)
