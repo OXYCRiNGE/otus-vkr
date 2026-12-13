@@ -1,0 +1,350 @@
+# Standalone synthetic demo, isolated from the development Compose project.
+name: devknowledge-demo
+
+x-app: &app
+  build: ../backend
+  entrypoint: ["/bin/sh", "/demo/run-app.sh"]
+  environment:
+    PYTHONPATH: /app
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: devknowledge
+    POSTGRES_USER: devknowledge
+    NEO4J_URI: bolt://neo4j:7687
+    OIDC_ISSUER: http://localhost:8080/realms/devknowledge
+    OIDC_INTERNAL_URL: http://keycloak:8080/realms/devknowledge
+    OIDC_AUDIENCE: devknowledge-api
+    QDRANT_URL: http://qdrant:6333
+    ALLOW_REMOTE_INFERENCE: "false"
+    LLM_BASE_URL: http://llm:8000
+    LLM_MODEL: dk-llm
+    VLM_BASE_URL: http://llm:8000
+    VLM_MODEL: dk-llm
+    EMBEDDING_BASE_URL: http://embedding:8000
+    EMBEDDING_MODEL: dk-embedding
+    EMBEDDING_DIMENSION: "768"
+    RERANKER_BASE_URL: http://reranker:8000
+    RERANKER_MODEL: dk-reranker
+  networks: [entry, data, inference]
+
+x-runtime: &runtime
+  image: vllm/vllm-openai:v0.35.0
+  shm_size: 2gb
+  volumes:
+    - hf_cache:/root/.cache/huggingface
+    - ./models:/opt/dk-models:ro
+  environment:
+    HF_HOME: /root/.cache/huggingface
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
+    HF_HUB_DISABLE_TELEMETRY: "1"
+    VLLM_NO_USAGE_STATS: "1"
+    DO_NOT_TRACK: "1"
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+  restart: "no"
+  networks: [inference]
+  healthcheck:
+    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+    interval: 10s
+    timeout: 10s
+    retries: 60
+    start_period: 120s
+
+services:
+  secrets-init:
+    image: python:3.12-slim
+    command: ["python", "/demo/generate_secrets.py"]
+    network_mode: none
+    volumes:
+      - ./demo/generate_secrets.py:/demo/generate_secrets.py:ro
+      - pg_secret:/secrets/pg
+      - neo_secret:/secrets/neo
+      - qdrant_secret:/secrets/qdrant
+      - kcdb_secret:/secrets/kcdb
+      - kcadmin_secret:/secrets/kcadmin
+
+  model-download:
+    image: vllm/vllm-openai:v0.35.0
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for role in llm embedding reranker; do
+          marker="/root/.cache/huggingface/.dk-demo-v1-$$role"
+          if [ ! -f "$$marker" ]; then
+            python3 /opt/dk-models/download.py "$$role"
+            touch "$$marker"
+          fi
+        done
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+      - ./models:/opt/dk-models:ro
+    networks: [provision]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: devknowledge
+      POSTGRES_USER: devknowledge
+      POSTGRES_PASSWORD_FILE: /secrets/pg/value
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    networks: [data]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - pg_secret:/secrets/pg:ro
+
+  keycloak-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD_FILE: /secrets/kcdb/value
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    networks: [identity_db]
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql/data
+      - kcdb_secret:/secrets/kcdb:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export KC_DB_PASSWORD="$$(cat /secrets/kcdb/value)"
+        export KC_BOOTSTRAP_ADMIN_PASSWORD="$$(cat /secrets/kcadmin/value)"
+        exec /opt/keycloak/bin/kc.sh start-dev --import-realm
+    environment:
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_HOST: 0.0.0.0
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    networks: [entry, identity_db]
+    volumes:
+      - ./demo/devknowledge-realm.json:/opt/keycloak/data/import/devknowledge-realm.json:ro
+      - kcdb_secret:/secrets/kcdb:ro
+      - kcadmin_secret:/secrets/kcadmin:ro
+
+  neo4j:
+    image: neo4j:5.26-community
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export NEO4J_AUTH="neo4j/$$(cat /secrets/neo/value)"
+        exec /startup/docker-entrypoint.sh neo4j
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    networks: [data]
+    volumes:
+      - neo4j_data:/data
+      - neo_secret:/secrets/neo:ro
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export QDRANT__SERVICE__API_KEY="$$(cat /secrets/qdrant/value)"
+        cd /qdrant
+        exec ./qdrant
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    networks: [data]
+    volumes:
+      - qdrant_data:/qdrant/storage
+      - qdrant_secret:/secrets/qdrant:ro
+
+  llm:
+    <<: *runtime
+    depends_on:
+      model-download:
+        condition: service_completed_successfully
+    command:
+      - --model
+      - cyankiwi/Qwen3.5-4B-AWQ-4bit
+      - --served-model-name
+      - dk-llm
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "0.52"
+      - --max-model-len
+      - "4096"
+      - --max-num-seqs
+      - "1"
+      - --enforce-eager
+      - --cpu-offload-gb
+      - "0"
+      - --kv-cache-dtype
+      - "auto"
+      - --disable-prefix-caching
+      - --mm-processor-cache-gb
+      - "0"
+      - --limit-mm-per-prompt
+      - '{"image":1,"video":0}'
+      - --reasoning-parser
+      - qwen3
+      - --max-num-batched-tokens
+      - "1024"
+
+  embedding:
+    <<: *runtime
+    depends_on:
+      llm:
+        condition: service_healthy
+    command:
+      - --model
+      - Qwen/Qwen3-Embedding-0.6B
+      - --served-model-name
+      - dk-embedding
+      - --runner
+      - pooling
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "0.16"
+      - --max-model-len
+      - "4096"
+      - --max-num-seqs
+      - "4"
+      - --enforce-eager
+      - --disable-prefix-caching
+      - --hf-overrides
+      - '{"is_matryoshka":true,"matryoshka_dimensions":[768,1024]}'
+
+  reranker:
+    <<: *runtime
+    depends_on:
+      embedding:
+        condition: service_healthy
+    command:
+      - --model
+      - Qwen/Qwen3-Reranker-0.6B
+      - --served-model-name
+      - dk-reranker
+      - --runner
+      - pooling
+      - --dtype
+      - float16
+      - --gpu-memory-utilization
+      - "0.16"
+      - --max-model-len
+      - "1024"
+      - --max-num-seqs
+      - "1"
+      - --max-num-batched-tokens
+      - "1024"
+      - --enforce-eager
+      - --disable-prefix-caching
+      - --hf-overrides
+      - '{"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}'
+      - --chat-template
+      - /opt/dk-models/qwen3_reranker.jinja
+      - --kv-cache-memory-bytes
+      - "268435456"
+
+
+  bootstrap:
+    <<: *app
+    command: ["python", "/demo/bootstrap.py"]
+    depends_on:
+      postgres:
+        condition: service_started
+      neo4j:
+        condition: service_started
+      qdrant:
+        condition: service_started
+      keycloak:
+        condition: service_started
+      reranker:
+        condition: service_healthy
+    volumes:
+      - ./demo:/demo:ro
+      - ./migrations:/demo/migrations:ro
+      - ./neo4j:/demo/neo4j:ro
+      - ../data:/app/demo-data:ro
+      - originals_data:/app/originals
+      - pg_secret:/secrets/pg:ro
+      - neo_secret:/secrets/neo:ro
+      - qdrant_secret:/secrets/qdrant:ro
+      - kcadmin_secret:/secrets/kcadmin:ro
+
+  backend:
+    <<: *app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    volumes:
+      - ./demo/run-app.sh:/demo/run-app.sh:ro
+      - originals_data:/app/originals
+      - pg_secret:/secrets/pg:ro
+      - neo_secret:/secrets/neo:ro
+      - qdrant_secret:/secrets/qdrant:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=12)"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build: ../frontend
+    ports: ["127.0.0.1:3000:8080"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [entry]
+
+networks:
+  entry: {}
+  provision: {}
+  data:
+    internal: true
+  identity_db:
+    internal: true
+  inference:
+    internal: true
+
+volumes:
+  postgres_data: {}
+  keycloak_db_data: {}
+  neo4j_data: {}
+  qdrant_data: {}
+  originals_data: {}
+  hf_cache: {}
+  pg_secret: {}
+  neo_secret: {}
+  qdrant_secret: {}
+  kcdb_secret: {}
+  kcadmin_secret: {}

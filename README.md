@@ -2,6 +2,12 @@
 
 Защищённая мультимодальная платформа корпоративных знаний. OTUS AI Architect.
 
+## Быстрый запуск синтетического демостенда
+
+Из корня репозитория: `docker compose -f infra/compose.demo.yaml up -d --build`. Требуется NVIDIA GPU и Docker Compose. Подробности, тестовые учётные записи и диагностика: [Demo Bootstrap](docs/demo-bootstrap.md). Первый чистый запуск подлежит проверке.
+
+Ниже сохранены исторические инструкции по поэтапной разработке; они не отражают весь текущий MVP.
+
 ## Состояние реализации
 
 Реализованы FastAPI, конфигурация, liveness/readiness, Docker Compose для PostgreSQL, Neo4j, Qdrant и Keycloak с собственной БД, Authentication Adapter и защищённый GET /api/v1/me. Пользователь подтвердил запуск Keycloak, импорт realm и вход двух пользователей в Account Console. Проверка токенов приложения через Swagger ещё предстоит. Предметная авторизация, схема данных, ACL, ingestion, LangGraph, модели, frontend, gateway, Vault и observability ещё не реализованы. Health endpoints проверяют только базовую инфраструктуру; READY не означает готовность GraphRAG.
