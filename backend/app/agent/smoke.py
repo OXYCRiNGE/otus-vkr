@@ -1,5 +1,6 @@
 """Operator-only live evidence workflow check on the synthetic demo corpus."""
 import argparse
+import json
 from time import perf_counter
 
 from app.agent.workflow import EvidenceAgent
@@ -29,6 +30,8 @@ def require(condition, message):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case",choices=[case[0] for case in CASES],
+        help="Run one synthetic smoke scenario")
     parser.add_argument("--diagnostic",action="store_true",
         help="Print model drafts and missing-information judgments for synthetic demo data only")
     args=parser.parse_args()
@@ -52,6 +55,8 @@ def main():
     agent = EvidenceAgent(retrieval,models.llm)
     failures = []
     for case,role,question,expected_sufficient in CASES:
+        if args.case and case!=args.case:
+            continue
         matches = [(i,s) for i,s,roles in rows if list(roles)==[role]]
         require(len(matches)==1,"Expected exactly one seeded identity per role")
         identity = AuthenticatedIdentity(issuer=matches[0][0],subject=matches[0][1])
@@ -93,6 +98,9 @@ def main():
         print("Selected chunk IDs:",[c.chunk.chunk_id for c in result.context],flush=True)
         if args.diagnostic:
             retrieval.recheck(identity,PROJECT,result.scope)
+            print("LLM transport timeout:",models.llm.transport.timeout,"seconds")
+            for event in result.model_errors:
+                print("Model diagnostic:",json.dumps(event,ensure_ascii=False),flush=True)
             for i,a in enumerate(result.assessments,1):
                 print(f"Assessment {i}: action={a.next_action} support_ids="
                       f"{[s.evidence for s in a.support]}")

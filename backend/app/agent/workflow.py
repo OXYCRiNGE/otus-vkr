@@ -73,6 +73,7 @@ class EvidenceResult:
     # Operator-only diagnostics; never return raw drafts as an API answer.
     assessments: tuple[Assessment,...] = ()
     verifications: tuple[Verification,...] = ()
+    model_errors: tuple[dict,...] = ()
 
 
 PLAN_SYSTEM = """Plan a search of software engineering documents. Return a short search
@@ -174,6 +175,7 @@ class EvidenceAgent:
         r=self.retrieval
         scope=r.authorization.current_scope(identity,project)
         deadline=monotonic()+self.timeout_seconds
+        model_errors=[]
         def guard():
             r.recheck(identity,project,scope)
             if monotonic()>=deadline:
@@ -185,10 +187,15 @@ class EvidenceAgent:
             # Retry only a transient model transport failure, once per call.
             for attempt in range(2):
                 guard()
+                started=monotonic()
                 try:
                     value=self.llm.structured(messages,schema,max_tokens=max_tokens)
-                except ModelUnavailable:
-                    if attempt:
+                except ModelError as exc:
+                    # Diagnostic only: no prompt, generated content or exception message.
+                    model_errors.append({"stage":schema.__name__,"attempt":attempt+1,
+                        "type":type(exc).__name__,"code":exc.code,
+                        "seconds":round(monotonic()-started,3),**exc.details})
+                    if not isinstance(exc,ModelUnavailable) or attempt:
                         raise
                     continue
                 guard()
@@ -277,6 +284,8 @@ class EvidenceAgent:
                     return {**update,"stop_reason":reason}
                 cited=cited_excerpts(a,excerpts)
                 if cited is None:
+                    model_errors.append({"stage":"Assessment","type":"BackendValidation",
+                                         "code":"invalid_cited_support"})
                     return {**update,"stop_reason":"assessment_failed"}
                 # Verify against trusted source text, not model-transcribed quotes.
                 try:
@@ -345,4 +354,4 @@ class EvidenceAgent:
         reason=state["stop_reason"]
         return EvidenceResult(state["context"],scope,reason=="sufficient",reason,
                               state["followups"],state["trace"],state.get("assessment_history",()),
-                              state.get("verification_history",()))
+                              state.get("verification_history",()),tuple(model_errors))

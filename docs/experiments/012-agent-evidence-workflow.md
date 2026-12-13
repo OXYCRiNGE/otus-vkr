@@ -48,3 +48,17 @@ Make the model produce a short evidence-based draft, exact source quotes and mis
 ## 16.2.5 — Source references and semantic verification
 
 Replace model-transcribed quotes with typed local evidence references. Backend resolves exact original source texts, validates reference range/uniqueness and completeness, and calls a separate structured verifier on the draft, question and cited authorized evidence only. Verifier distinguishes factual support from answering the question; rejection returns insufficient rather than releasing an ungrounded draft. A model/structural failure remains a failure. Rejected drafts stop conservatively in the MVP rather than triggering additional search. ACL rechecks before and after model calls preserved; diagnostic records verifier verdict. Same local LLM, one extra model call on a proposed sufficient answer; semantic verification is fallible and not independent in model weights. Smoke retains prior quality criteria and adds developer citation/timing checks. No hardcoded fixture facts in production workflow. Four new unit tests; live results pending.
+
+
+## Fourth live run
+
+19/19 unit tests passed. Developer sufficient with exact cited rationale and supported verifier verdict, zero followups, 15.874 s. Employee assessment_failed before parsed assessment, no restricted evidence, 31.470 s. Unknown tariff insufficient/no_progress, one followup, 9.726 s. ACL passed all cases. Employee failure is not a successful abstention. Actual configured ModelTransport timeout is 240 s (connect timeout 5 s); a 31 s run alone does not establish a timeout.
+
+## 16.2.6 — Redacted failure diagnostics
+
+Keep generation budgets, prompts, validation, retry policy and smoke criteria unchanged. Distinguish transport timeout, HTTP status, invalid envelope/JSON, incomplete finish, empty content, schema validation and invalid backend support. Preserve only safe scalar metadata, token counts when returned, known finish reason, schema error categories/counts, stage, attempt and duration in request-local diagnostics. No raw response body, exception message, source text or validation input in error records. Existing synthetic-only draft diagnostic remains opt-in. Add case filter to reproduce employee without rerunning all scenarios. Four model-client and two agent tests added; local execution pending.
+
+    python -m unittest discover -s ../tests -p test_model_clients.py -v
+    python -m unittest discover -s ../tests -p test_evidence_agent.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke --case employee_rationale --diagnostic

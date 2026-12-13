@@ -69,6 +69,44 @@ class ModelClientTest(unittest.TestCase):
             with self.assertRaises(ModelResponseError):
                 client.structured([{"role":"user","content":"test"}], Answer)
 
+    def test_generation_length_diagnostics(self):
+        response=completion("private unfinished draft","length")
+        response["usage"]={"prompt_tokens":100,"completion_tokens":768,"total_tokens":868,
+                           "secret":"never include"}
+        client=LLMClient(transport(lambda r:httpx.Response(200,json=response)))
+        with self.assertRaises(ModelResponseError) as err:
+            client.structured([{"role":"user","content":"test"}],Answer,max_tokens=768)
+        self.assertEqual(err.exception.code,"incomplete_generation")
+        self.assertEqual(err.exception.details,{"max_tokens":768,"finish_reason":"length",
+                         "prompt_tokens":100,"completion_tokens":768,"total_tokens":868})
+        self.assertNotIn("private",str(err.exception))
+
+    def test_schema_diagnostics_redacted(self):
+        client=LLMClient(transport(lambda r:httpx.Response(200,json=completion(
+            '{"answer":"ok","private_field":"secret"}'))))
+        with self.assertRaises(ModelResponseError) as err:
+            client.structured([{"role":"user","content":"test"}],Answer)
+        self.assertEqual(err.exception.code,"schema_validation")
+        self.assertEqual(err.exception.details["validation_types"],"extra_forbidden")
+        self.assertEqual(err.exception.details["error_count"],1)
+        self.assertNotIn("private_field",repr(err.exception.details))
+        self.assertNotIn("secret",repr(err.exception.details))
+
+    def test_http_status_diagnostics(self):
+        t=transport(lambda r:httpx.Response(400,text="private body"))
+        with self.assertRaises(ModelUnavailable) as err:
+            t.check_ready()
+        self.assertEqual(err.exception.code,"http_status")
+        self.assertEqual(err.exception.details,{"status":400})
+
+    def test_read_timeout_diagnostics(self):
+        def handler(r):
+            raise httpx.ReadTimeout("private data",request=r)
+        with self.assertRaises(ModelUnavailable) as err:
+            transport(handler).check_ready()
+        self.assertEqual(err.exception.code,"read_timeout")
+        self.assertEqual(err.exception.details,{})
+
     def test_vision_provenance(self):
         img = VisualInput(block_id=uuid4(), location="image:0", original_ref="fixture",
             png=b"fixture", width=1, height=1, image_sha256="test")

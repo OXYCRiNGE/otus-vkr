@@ -9,7 +9,7 @@ from app.retrieval.search import Candidate, RetrievalResult, SearchLimits
 from app.security.access_scope import AccessScope, AuthorizedVersion
 from app.security.authorization import AccessDenied
 from app.models.reranker import RankedPassage
-from app.models.transport import ModelResponseError
+from app.models.transport import ModelResponseError, ModelUnavailable
 
 
 class EvidenceAgentTest(unittest.TestCase):
@@ -177,6 +177,25 @@ class EvidenceAgentTest(unittest.TestCase):
     def test_model_failure(self):
         self.llm.structured.side_effect=[self.p,ModelResponseError()]
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
+
+    def test_assessment_failure_diagnostic(self):
+        self.llm.structured.side_effect=[self.p,ModelResponseError("private",
+            code="incomplete_generation",details={"finish_reason":"length","completion_tokens":768})]
+        result=self.run_agent()
+        self.assertEqual(result.stop_reason,"assessment_failed")
+        event=result.model_errors[0]
+        self.assertEqual(event["stage"],"Assessment")
+        self.assertEqual(event["code"],"incomplete_generation")
+        self.assertEqual(event["completion_tokens"],768)
+        self.assertNotIn("private",repr(event))
+
+    def test_model_retry_diagnostic(self):
+        self.llm.structured.side_effect=[ModelUnavailable(code="read_timeout"),
+            self.p,self.action("insufficient")]
+        result=self.run_agent()
+        self.assertEqual(result.stop_reason,"insufficient")
+        self.assertEqual(result.model_errors[0]["stage"],"Plan")
+        self.assertEqual(result.model_errors[0]["attempt"],1)
 
     def test_scope_change(self):
         def changed(*args,**kwargs):

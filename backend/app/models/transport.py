@@ -6,7 +6,11 @@ import httpx
 
 
 class ModelError(Exception):
-    pass
+    def __init__(self, message="Model operation failed", *, code="unspecified", details=None):
+        super().__init__(message)
+        self.code = code
+        # Only internally constructed scalar diagnostic metadata, never response bodies.
+        self.details = dict(details or {})
 
 
 class ModelUnavailable(ModelError):
@@ -53,15 +57,23 @@ class ModelTransport:
                     transport=self.transport) as client:
                 response = client.request(method, path, json=payload)
                 response.raise_for_status()
+        except httpx.TimeoutException as exc:
+            code = ("connect_timeout" if isinstance(exc,httpx.ConnectTimeout) else
+                    "read_timeout" if isinstance(exc,httpx.ReadTimeout) else
+                    "write_timeout" if isinstance(exc,httpx.WriteTimeout) else "pool_timeout")
+            raise ModelUnavailable("Model request timed out",code=code) from None
+        except httpx.HTTPStatusError as exc:
+            raise ModelUnavailable("Model request failed",code="http_status",
+                details={"status":exc.response.status_code}) from None
         except httpx.HTTPError:
-            raise ModelUnavailable("Model request failed") from None
+            raise ModelUnavailable("Model request failed",code="transport_error") from None
         try:
             result = response.json()
             if not isinstance(result, dict):
                 raise ValueError()
             return result
         except ValueError:
-            raise ModelResponseError("Invalid model response") from None
+            raise ModelResponseError("Invalid model response",code="invalid_response_json") from None
 
     def check_ready(self):
         result = self.request("GET", "/v1/models")
