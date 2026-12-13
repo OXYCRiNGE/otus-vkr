@@ -259,3 +259,14 @@ characters). Placeholders and empty required secrets remain invalid. An empty
 optional Grafana override still means keep/generate the persisted secret. Native
 service password policies are unchanged. Do not use weak credentials outside the
 isolated synthetic demo. This change does not rotate any existing account.
+
+## MVP closure — 2026-12-13
+
+Operator confirmed an application counter appeared after an HTTP request, and
+subsequently reported general operation. Five dashboards rendered; OTLP smoke
+passed; Jaeger traces and five Prometheus targets were observed. The later
+[authenticated load tests](load-test-results.md) completed all 38 requests.
+The project owner accepted merging the implementation and proceeding to final
+documentation. Not verified: full live panel-by-panel validation, optimized trace
+volume, corrected ingestion preview and corpus UTF-8 retests, collector outage
+and recovery, and offline restart/runtime. Do not treat these as passed tests.

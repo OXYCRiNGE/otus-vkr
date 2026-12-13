@@ -77,3 +77,13 @@ References:
 - https://opentelemetry.io/docs/collector/configuration/
 - https://www.jaegertracing.io/docs/2.23/architecture/
 - https://docs.vllm.ai/en/latest/usage/metrics/ (verify actual v0.35.0 endpoint before dashboard finalization)
+
+## MVP acceptance disposition (2026-12-13)
+
+Implementation accepted for merge by the project owner. Local OTLP smoke, trace
+inspection, dashboard provisioning, five scrape targets and application counter
+export were observed; the authenticated load series completed 38/38 requests.
+See [observability](../observability.md) and [load results](../load-test-results.md).
+Collector-outage/recovery, ingestion-preview retry, UTF-8 corpus regression retry,
+complete dashboard validation and disconnected runtime remain unverified. This is
+acceptance of the architecture and implemented MVP, not certification of all tests.

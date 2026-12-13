@@ -82,3 +82,10 @@ reseed/reindex any database. If admin credentials were manually changed or the
 client's security configuration differs, it fails instead of resetting the realm.
 Close any stale login tabs and start a new browser session at localhost:3000.
 Browser and OAuth flow acceptance after this repair remain pending.
+
+## Operator acceptance update (2026-12-13)
+
+The prepared demo was used for browser authentication and 38 successful
+[authenticated load requests](load-test-results.md), including both roles.
+Clean-volume repeat acceptance and disconnected restart are not established by
+these reports. See [offline acceptance protocol](air-gap-testing.md).
