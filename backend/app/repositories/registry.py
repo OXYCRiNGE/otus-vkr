@@ -84,3 +84,23 @@ class RegistryRepository:
             return rows[0][0] if len(rows)==1 else None
         except Exception:
             raise RegistryUnavailable() from None
+
+
+    def read_citation_filename(self, identity, project, document_id, version, acl_revision):
+        """Resolve metadata only for the requested currently authorized version/revision."""
+        try:
+            with self._connection() as conn:
+                rows = conn.execute("""SELECT d.filename
+                    FROM documents d JOIN authorized_document_versions v
+                      ON v.document_id=d.document_id AND v.project_id=d.project_id
+                    WHERE v.issuer=%s AND v.subject=%s AND v.project_id=%s
+                      AND v.document_id=%s AND v.version=%s AND v.acl_revision=%s
+                    LIMIT 2""",(identity.issuer,identity.subject,project,
+                                 document_id,version,acl_revision)).fetchall()
+            if not rows:
+                return None
+            if len(rows)!=1 or not isinstance(rows[0][0],str) or not rows[0][0].strip():
+                raise ValueError("Invalid citation metadata")
+            return rows[0][0]
+        except Exception:
+            raise RegistryUnavailable() from None

@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.auth import auth_router
 from app.api.access import access_router
+from app.api.query import query_router
 from app.config import get_settings
 from app.health import check_dependencies
 
@@ -27,6 +28,7 @@ app = FastAPI(title="DevKnowledge AI", version="0.3.0", lifespan=lifespan,
               swagger_ui_parameters={"persistAuthorization": False})
 app.include_router(auth_router(public_issuer))
 app.include_router(access_router(public_issuer))
+app.include_router(query_router(public_issuer))
 
 
 @app.get("/health/live", tags=["health"])
