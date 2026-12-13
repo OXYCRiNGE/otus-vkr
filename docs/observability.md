@@ -1,7 +1,7 @@
 # Observability infrastructure (stage 20.2)
 
-Status: configuration authored on feature/observability; Docker Desktop acceptance pending.
-No backend instrumentation or dashboards yet. The existing model parameters, application
+Status: operator confirmed transport smoke PASSED on 2026-12-13 after the fix.
+Stage 20.3a query instrumentation authored; runtime acceptance and dashboards pending. The existing model parameters, application
 code, ACL and demo corpus are unchanged. Existing volumes are reused on the same Compose
 project; stop conflicting external stacks first. No new GPU reservations.
 
@@ -24,8 +24,7 @@ bootstrap exited 0, Jaeger and Prometheus started and Grafana registered both da
 sources. Collector rejected retry configuration (max elapsed shorter than default
 max interval), UI ports were not published, and the whole-directory Grafana mount
 hid built-in provisioning directories. Fix: explicit retry intervals, separate
-operator_ui bridge, and file-level datasource mount. Retest pending; no claim that
-transport smoke or browser checks passed.
+operator_ui bridge, and file-level datasource mount. Retest confirmed the OTLP transport smoke passed; browser and all-target checks remain pending.
 
 ## Local checks
 
@@ -38,7 +37,7 @@ exporter can be empty until instrumentation starts. In Prometheus run
 up{job="vllm"} and inspect actual exposed names (no assumption that pooling
 models emit generation metrics).
 
-Jaeger: http://localhost:16686 — no application traces expected at 20.2.
+Jaeger: http://localhost:16686 — after a query, select devknowledge-backend.
 Grafana: http://localhost:3001 — admin password is generated and retained in
 a dedicated local volume; retrieve only in the operator's terminal:
 
@@ -90,3 +89,26 @@ References:
 - https://www.jaegertracing.io/docs/2.23/getting-started/
 - https://prometheus.io/docs/prometheus/latest/storage/
 - https://grafana.com/docs/grafana/latest/administration/provisioning/
+
+## Stage 20.3a — query telemetry
+
+Operator supplied PASS: OTLP -> Jaeger, PASS: OTLP -> Collector -> Prometheus,
+Observability transport smoke PASSED. This confirms transport, not every scrape
+or browser check. The SDK is enabled in demo backend only. Manual spans cover
+POST /api/v1/query, authentication, scope, final rechecks, LangGraph nodes,
+retrieval, vector search, graph neighbors, and model HTTP calls including rerank.
+No raw inputs, outputs, credentials, exception events or dynamic identifiers.
+No remote exporters. The request root ignores incoming trace headers; the
+in-memory test checks context propagation into a synchronous LangGraph node.
+Model-call spans measure HTTP transport, not all semantic validation.
+Other routes and ingestion remain uninstrumented; no claim of verified
+security or air-gap yet. Telemetry is not a readiness dependency.
+
+    docker compose -f infra/compose.demo.yaml up -d --build --no-deps backend
+    Get-Content -Raw tests/test_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw tests/test_query_api.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw tests/test_evidence_agent.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+
+Run both demo roles in the UI; check service devknowledge-backend in Jaeger,
+actual span parentage and Prometheus metric names via {__name__=~"dk_.*"}.
+No Docker execution by author. Test exporter outage and canaries before merge.

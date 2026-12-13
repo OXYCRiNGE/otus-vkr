@@ -1,3 +1,4 @@
+from app.telemetry import observed
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Security
@@ -19,6 +20,7 @@ def identity_dependency(issuer: str):
         auto_error=False,
     )
 
+    @observed("access", "authenticate")
     def current_identity(
         token: Annotated[str | None, Security(oauth2, scopes=["openid"])],
         settings: Annotated[Settings, Depends(get_settings)],

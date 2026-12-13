@@ -1,4 +1,5 @@
 """Public answer boundary. Never serialize internal agent state or rejected drafts."""
+from app.telemetry import observed
 import re
 from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
@@ -36,6 +37,7 @@ class QueryService:
     def answer(self, identity, project, question):
         scope=self.authorization.current_scope(identity,project)
 
+        @observed("access", "final_recheck")
         def recheck():
             if self.authorization.current_scope(identity,project)!=scope:
                 raise AccessDenied()

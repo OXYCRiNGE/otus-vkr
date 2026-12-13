@@ -1,4 +1,5 @@
 """Bounded retrieval with trusted identity and scope, no agent-generated queries."""
+from app.telemetry import observed
 from collections import deque
 from dataclasses import dataclass, field
 from time import monotonic
@@ -127,6 +128,7 @@ class RetrievalService:
         self.recheck(identity,project,scope)
         return ref
 
+    @observed("retrieval", "retrieve")
     def retrieve(self, identity, project, question, *, query=None, targets=(),
                  graph_enabled=True, relation_types=None, contextual_ranking=True):
         query = question if query is None else query

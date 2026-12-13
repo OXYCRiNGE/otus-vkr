@@ -1,4 +1,5 @@
 """Qdrant 1.13 REST adapter; no unrestricted user-facing read or write."""
+from app.telemetry import observed
 import math
 from uuid import UUID
 import httpx
@@ -187,6 +188,7 @@ class VectorRepository:
         if result.get("status") != "completed":
             raise VectorUnavailable("Deletion not completed")
 
+    @observed("retrieval", "vector_search")
     def search(self, identity, project, vector, limit=10):
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit outside 1..100")

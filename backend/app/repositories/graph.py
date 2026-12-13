@@ -3,6 +3,7 @@
 Staging and cleanup are privileged lifecycle operations. The caller must serialize
 per-document writes and confirm the pending/retired version in PostgreSQL first.
 """
+from app.telemetry import observed
 from app.graph_models import NodeRef, VersionGraph, GraphHop, StoredChunk
 from app.security.authorization import AccessDenied
 
@@ -182,6 +183,7 @@ class GraphRepository:
                       DELETE n""", **params).consume()
         self._run(True, write)
 
+    @observed("retrieval", "lookup_entity")
     def lookup_entity(self, identity, project: str, ref: NodeRef):
         """Exact canonical lookup; alias resolution is a separate ingestion/search layer."""
         if ref.kind not in LABELS:
@@ -192,6 +194,7 @@ class GraphRepository:
             NodeRef.model_validate(r["node"]) for r in tx.run(query, **p, node=_params(ref))])
         return rows[0] if rows else None
 
+    @observed("retrieval", "graph_neighbors")
     def neighbors(self, identity, project: str, seed: NodeRef, limit: int = 50, *, relation_types=None):
         """One authorized hop in either direction. No hidden intermediate traversal."""
         if type(limit) is not int or not 1 <= limit <= 100:

@@ -1,4 +1,5 @@
 """Shared HTTP transport for configured local inference endpoints."""
+from app.telemetry import model_call
 import math
 from urllib.parse import urlsplit
 
@@ -27,7 +28,7 @@ class ModelConfigurationError(ModelError):
 
 class ModelTransport:
     def __init__(self, base_url, model, timeout=240, transport=None, *, api_key=None,
-                 allow_remote=False, rerank_path="/rerank"):
+                 allow_remote=False, rerank_path="/rerank", telemetry_role="unknown"):
         try:
             url = urlsplit(base_url or "")
             port = url.port
@@ -51,10 +52,12 @@ class ModelTransport:
             self.base_url=self.base_url[:-3]
         self._api_key=api_key
         self.rerank_path=rerank_path
+        self._telemetry_role = telemetry_role
         self.model = model
         self.timeout = timeout
         self.transport = transport
 
+    @model_call
     def request(self, method, path, payload=None):
         # Only fixed inference paths; never accept URLs supplied by model or user.
         if (method, path) not in {

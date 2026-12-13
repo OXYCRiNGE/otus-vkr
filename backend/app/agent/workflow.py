@@ -1,4 +1,5 @@
 """Bounded evidence workflow with separate draft, citation, verification and search nodes."""
+from app.telemetry import observed, record_followups
 import json
 from dataclasses import dataclass, replace
 from time import monotonic
@@ -490,14 +491,14 @@ class EvidenceAgent:
             return "end" if state.get("stop_reason") else "continue"
 
         graph=StateGraph(AgentState)
-        graph.add_node("plan",plan)
-        graph.add_node("initial",initial)
-        graph.add_node("assess",assess)
-        graph.add_node("select_evidence",select_evidence)
-        graph.add_node("verify",verify)
-        graph.add_node("coverage",coverage)
-        graph.add_node("refine",refine)
-        graph.add_node("followup",followup)
+        graph.add_node("plan",observed("agent","plan")(plan))
+        graph.add_node("initial",observed("agent","initial")(initial))
+        graph.add_node("assess",observed("agent","assess")(assess))
+        graph.add_node("select_evidence",observed("agent","select_evidence")(select_evidence))
+        graph.add_node("verify",observed("agent","verify")(verify))
+        graph.add_node("coverage",observed("agent","coverage")(coverage))
+        graph.add_node("refine",observed("agent","refine")(refine))
+        graph.add_node("followup",observed("agent","followup")(followup))
         graph.add_edge(START,"plan")
         graph.add_conditional_edges("plan",route,{"end":END,"continue":"initial"})
         graph.add_edge("initial","assess")
@@ -521,6 +522,7 @@ class EvidenceAgent:
                                   config={"recursion_limit":32})
         guard()
         reason=state["stop_reason"]
+        record_followups(state["followups"])
         return EvidenceResult(state["context"],scope,reason=="sufficient",reason,
                               state["followups"],state["trace"],state.get("assessment_history",()),
                               state.get("verification_history",()),tuple(model_errors),

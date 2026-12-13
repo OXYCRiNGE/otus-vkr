@@ -22,7 +22,7 @@ class ModelClients:
             return ModelTransport(getattr(settings,role+"_base_url"),
                 getattr(settings,role+"_model"),
                 api_key=secret.get_secret_value() if secret else None,
-                allow_remote=settings.allow_remote_inference,**kwargs)
+                allow_remote=settings.allow_remote_inference,telemetry_role=role,**kwargs)
         return cls(
             llm=LLMClient(transport("llm"),vllm_extensions=settings.llm_vllm_extensions),
             vision=VLMClient(LLMClient(transport("vlm"),vllm_extensions=settings.vlm_vllm_extensions)),

@@ -1,4 +1,5 @@
 """Authenticated, read-only query API."""
+from app.telemetry import query_outcome
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import StringConstraints, field_validator
@@ -40,7 +41,9 @@ def query_router(issuer: str) -> APIRouter:
               settings: Annotated[Settings,Depends(get_settings)]) -> QueryResponse:
         response.headers["Cache-Control"]="no-store"
         try:
-            return build_query_service(settings).answer(identity,body.project_id,body.question)
+            result=build_query_service(settings).answer(identity,body.project_id,body.question)
+            query_outcome(result.status)
+            return result
         except AccessDenied:
             raise HTTPException(403,"Access denied",headers={"Cache-Control":"no-store"}) from None
         except (RegistryUnavailable,GraphUnavailable,VectorUnavailable,ModelError,RetrievalError):
