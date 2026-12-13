@@ -17,6 +17,16 @@ Services: otel-collector 0.146.0, Jaeger 2.23.0, Prometheus 3.17.0, Grafana 13.4
 Tags pinned, not digests. Images must be pre-staged for a disconnected installation.
 First run can pull images. Do not run down -v.
 
+## First operator run (2026-12-13)
+
+Operator logs confirmed all existing application/model services remained healthy,
+bootstrap exited 0, Jaeger and Prometheus started and Grafana registered both data
+sources. Collector rejected retry configuration (max elapsed shorter than default
+max interval), UI ports were not published, and the whole-directory Grafana mount
+hid built-in provisioning directories. Fix: explicit retry intervals, separate
+operator_ui bridge, and file-level datasource mount. Retest pending; no claim that
+transport smoke or browser checks passed.
+
 ## Local checks
 
     docker compose -f infra/compose.demo.yaml ps -a
@@ -56,7 +66,11 @@ named dk_observability_smoke and is not a query latency measure.
 Collector and scrape endpoints not published on host. Prometheus joins the existing
 inference network to scrape vLLM (therefore it can also reach inference HTTP APIs;
 trusted operator component). No monitoring service joins data or identity_db.
-UI host bindings are loopback; operator and observability networks are internal.
+UI host bindings are loopback. The observability network is internal; operator_ui
+is a separate ordinary bridge to support Docker Desktop port publishing. The UI
+containers can have outbound network connectivity on this bridge, so network-level
+air-gap requires external egress controls or a disconnected host. No remote
+exporters or optional Grafana usage reporting are configured.
 Jaeger and Prometheus have no application-user authentication: strictly local
 operator-only synthetic demo. Grafana requires login. No remote exporters,
 no log pipeline. Jaeger retains at most 1000 traces in memory; restart loses traces.

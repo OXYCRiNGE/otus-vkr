@@ -52,6 +52,8 @@ exporters:
       num_consumers: 2
     retry_on_failure:
       enabled: true
+      initial_interval: 1s
+      max_interval: 5s
       max_elapsed_time: 15s
   prometheus:
     endpoint: 0.0.0.0:9464

@@ -336,7 +336,7 @@ services:
     volumes:
       - ./observability/jaeger.yaml:/etc/jaeger/config.yaml:ro
     ports: ["127.0.0.1:16686:16686"]
-    networks: [observability, operator]
+    networks: [observability, operator_ui]
     mem_limit: 384m
     environment:
       GOMEMLIMIT: 280MiB
@@ -353,7 +353,7 @@ services:
       - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     ports: ["127.0.0.1:9090:9090"]
-    networks: [observability, inference, operator]
+    networks: [observability, inference, operator_ui]
     mem_limit: 384m
     environment:
       GOMEMLIMIT: 280MiB
@@ -380,9 +380,9 @@ services:
     volumes:
       - grafana_secret:/secrets/grafana:ro
       - grafana_data:/var/lib/grafana
-      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/provisioning/datasources/local.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro
     ports: ["127.0.0.1:3001:3000"]
-    networks: [observability, operator]
+    networks: [observability, operator_ui]
     mem_limit: 384m
     restart: unless-stopped
 
@@ -413,8 +413,8 @@ networks:
     internal: true
   observability:
     internal: true
-  operator:
-    internal: true
+  # Loopback-published operator UIs require a non-internal bridge on Docker Desktop.
+  operator_ui: {}
 
 volumes:
   postgres_data: {}
