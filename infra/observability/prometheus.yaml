@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 5s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: dk-application
+    static_configs:
+      - targets: ["otel-collector:9464"]
+  - job_name: vllm
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["llm:8000"]
+        labels:
+          model_role: llm_vlm
+      - targets: ["embedding:8000"]
+        labels:
+          model_role: embedding
+      - targets: ["reranker:8000"]
+        labels:
+          model_role: reranker

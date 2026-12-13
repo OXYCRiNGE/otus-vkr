@@ -1,0 +1,73 @@
+# Local, explicit signals only. No debug exporter or remote destinations.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 180
+    spike_limit_mib: 40
+  # Defense in depth, not a replacement for the producer-side allowlist.
+  # Drop all span events and retain only known attribute keys.
+  filter/no_events:
+    error_mode: propagate
+    trace_conditions:
+      - 'spanevent.name != "" or spanevent.name == ""'
+  transform/safe:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - 'keep_keys(attributes, ["service.name"])'
+      - context: span
+        statements:
+          - 'keep_keys(attributes, ["http.request.method", "http.route", "http.response.status_code", "dk.operation", "dk.outcome", "dk.node", "dk.role", "dk.followups"])'
+          - 'set(status.message, "")'
+    metric_statements:
+      - context: resource
+        statements:
+          - 'keep_keys(attributes, ["service.name"])'
+      - context: datapoint
+        statements:
+          - 'keep_keys(attributes, ["route", "method", "status_class", "operation", "outcome", "node", "role", "stage"])'
+  batch:
+    timeout: 1s
+    send_batch_size: 128
+    send_batch_max_size: 256
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+    timeout: 5s
+    sending_queue:
+      enabled: true
+      queue_size: 128
+      num_consumers: 2
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 15s
+  prometheus:
+    endpoint: 0.0.0.0:9464
+    metric_expiration: 5m
+    enable_open_metrics: true
+
+service:
+  telemetry:
+    logs:
+      level: warn
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/no_events, transform/safe, batch]
+      exporters: [otlp/jaeger]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/safe, batch]
+      exporters: [prometheus]

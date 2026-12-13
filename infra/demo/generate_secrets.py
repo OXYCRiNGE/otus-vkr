@@ -3,7 +3,7 @@ import os
 import secrets
 from pathlib import Path
 
-for name in ("pg", "neo", "qdrant", "kcdb", "kcadmin"):
+for name in ("pg", "neo", "qdrant", "kcdb", "kcadmin", "grafana"):
     target = Path("/secrets") / name / "value"
     if target.exists():
         value = target.read_text(encoding="ascii")

@@ -67,6 +67,7 @@ services:
       - qdrant_secret:/secrets/qdrant
       - kcdb_secret:/secrets/kcdb
       - kcadmin_secret:/secrets/kcadmin
+      - grafana_secret:/secrets/grafana
 
   model-download:
     image: vllm/vllm-openai:v0.35.0
@@ -318,6 +319,81 @@ services:
       retries: 12
       start_period: 30s
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.146.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks: [observability]
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 180MiB
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    command: ["--config=/etc/jaeger/config.yaml"]
+    volumes:
+      - ./observability/jaeger.yaml:/etc/jaeger/config.yaml:ro
+    ports: ["127.0.0.1:16686:16686"]
+    networks: [observability, operator]
+    mem_limit: 384m
+    environment:
+      GOMEMLIMIT: 280MiB
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=512MB
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [observability, inference, operator]
+    mem_limit: 384m
+    environment:
+      GOMEMLIMIT: 280MiB
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0-ubuntu
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+      prometheus:
+        condition: service_started
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /secrets/grafana/value
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SERVER_ROOT_URL: http://localhost:3001/
+      GF_SECURITY_COOKIE_SAMESITE: strict
+    volumes:
+      - grafana_secret:/secrets/grafana:ro
+      - grafana_data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports: ["127.0.0.1:3001:3000"]
+    networks: [observability, operator]
+    mem_limit: 384m
+    restart: unless-stopped
+
+  telemetry-smoke:
+    image: python:3.12-slim
+    profiles: [diagnostics]
+    command: ["python", "/smoke.py"]
+    volumes:
+      - ./observability/smoke.py:/smoke.py:ro
+    networks: [observability]
+
   frontend:
     build: ../frontend
     ports: ["127.0.0.1:3000:8080"]
@@ -335,6 +411,10 @@ networks:
     internal: true
   inference:
     internal: true
+  observability:
+    internal: true
+  operator:
+    internal: true
 
 volumes:
   postgres_data: {}
@@ -348,3 +428,6 @@ volumes:
   qdrant_secret: {}
   kcdb_secret: {}
   kcadmin_secret: {}
+  grafana_secret: {}
+  prometheus_data: {}
+  grafana_data: {}
