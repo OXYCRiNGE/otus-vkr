@@ -1,7 +1,8 @@
 # Observability infrastructure (stage 20.2)
 
 Status: operator confirmed transport smoke PASSED on 2026-12-13 after the fix.
-Stage 20.3a query instrumentation verified by operator; span-volume refinement and dashboards pending. The existing model parameters, application
+Stage 20.3a query instrumentation and ACL span-volume unit tests verified by operator;
+stage 20.3b ingestion instrumentation authored, acceptance and dashboards pending. The existing model parameters, application
 code, ACL and demo corpus are unchanged. Existing volumes are reused on the same Compose
 project; stop conflicting external stacks first. No new GPU reservations.
 
@@ -131,3 +132,42 @@ Refinement not yet executed by author; rerun telemetry/API/agent tests and a fre
 query to compare trace sizes. Existing Jaeger history is not changed. Remaining:
 all-target scrape check, exporter outage, ingestion telemetry, dashboards and final
 integration acceptance.
+
+## Stage 20.3b — ingestion telemetry
+
+Operator verified 6/6 telemetry tests for 78ceb81, including the 1000-check
+regression. A new live query's span count was not yet supplied.
+
+Fresh bootstrap enables telemetry for its registration/publication CLI children;
+completed bootstrap still skips registration and publication. Instrumentation
+uses the original calls and existing publication gate, with fixed stage labels:
+parse, normalize, register, chunk, visual_prepare, visual_observe, extract,
+resolve, review, embed, publish, document and preview. Real CLI publication uses
+service devknowledge-ingestion. Model HTTP spans remain nested where applicable.
+No filename, source ID, text, facts, embeddings, ACL contents or exception messages
+are exported. Aggregate counts mean publication attempts by outcome, committed
+chunks, committed supported Fact objects (not graph evidence edge counts), and
+failed attempts. CLI metrics are process-lifetime counters; successive CLI runs
+can reset them, the Collector can expire them after 5 minutes, and short runs
+between scrapes may not be fully counted. PostgreSQL remains the source of truth
+for corpus inventory. Never treat these counters as lifetime corpus totals.
+
+Update the Collector (stage attribute allowlist) and rebuild only backend:
+
+    docker compose -f infra/compose.demo.yaml up -d --no-deps --force-recreate otel-collector
+    docker compose -f infra/compose.demo.yaml up -d --build --no-deps backend
+    Get-Content -Raw tests/test_ingestion_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw tests/test_ingestion_batch.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+    Get-Content -Raw tests/test_corpus_indexing.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+
+Read-only preview with the real local model clients (no corpus or ACL writes):
+
+    docker compose -f infra/compose.demo.yaml exec -T backend python -m app.ingestion.telemetry_preview
+
+Select devknowledge-ingestion-preview in Jaeger; look for ingestion.preview and
+its child stages. Query dk_ingestion_duration_seconds_count in Prometheus after
+a scrape. Preview intentionally does not emit successful-publication counters.
+Full publication/visual-stage integration is not proven by this text preview;
+mocked tests cover publication success/failure and existing tests cover visual
+batch assembly. Author did not run Docker. Do not reset the corpus merely to
+create monitoring data. Dashboard design must distinguish preview from real jobs.

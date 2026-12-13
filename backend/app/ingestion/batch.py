@@ -3,6 +3,7 @@
 Model output and diagnostics stay in the trusted operator process.
 No storage writes or publication occur here.
 """
+from app.telemetry import ingestion_step
 from dataclasses import dataclass
 import re
 from app.graph_models import ChunkInput, Fact, NodeRef, VersionGraph
@@ -110,7 +111,8 @@ class BatchBuilder:
             or registered.content_hash != source.content_hash
             or set(registered.allowed_roles) != set(source.allowed_roles)):
             raise BatchError("Source snapshot mismatch")
-        parsed = normalize(registered, parse_source(source))
+        blocks = ingestion_step("parse", parse_source, source)
+        parsed = ingestion_step("normalize", normalize, registered, blocks)
         adr = adr_identity(source, parsed)
         prefix = ""
         if adr:
@@ -120,13 +122,14 @@ class BatchBuilder:
                 adr = None
         if adr:
             prefix = f"Document ADR: {adr[0]}\n"
-        plan = chunk_document(parsed, policy=ChunkPolicy(limit=ChunkPolicy().limit-byte_count(prefix)))
+        plan = ingestion_step("chunk", chunk_document, parsed,
+                              policy=ChunkPolicy(limit=ChunkPolicy().limit-byte_count(prefix)))
         chunks, facts, reports = [], [], []
         for chunk in plan.chunks:
             original = chunk.graph_input()
-            result = self.extractor.extract(original.text, original.ordinal)
-            resolved = self.resolver.resolve(registered.project_id, result.accepted)
-            judged = self.judge.review_text(resolved.resolved, original.text, original.ordinal)
+            result = ingestion_step("extract", self.extractor.extract, original.text, original.ordinal)
+            resolved = ingestion_step("resolve", self.resolver.resolve, registered.project_id, result.accepted)
+            judged = ingestion_step("review", self.judge.review_text, resolved.resolved, original.text, original.ordinal)
             item = original
             context = None
             if adr:
@@ -140,9 +143,9 @@ class BatchBuilder:
                         Fact(kind="EXPLAINS", source_ordinal=item.ordinal,
                              target=NodeRef(kind="Decision", key=adr[0])),
                         original.text, "adr_document_context")
-                    contextual = self.resolver.resolve(registered.project_id, [candidate])
+                    contextual = ingestion_step("resolve", self.resolver.resolve, registered.project_id, [candidate])
                     for row in contextual.resolved:
-                        judged += (self.judge.adr_text(row, original.text, item.ordinal,
+                        judged += (ingestion_step("review", self.judge.adr_text, row, original.text, item.ordinal,
                                                        adr[0], adr[2]),)
             chunks.append(item)
             facts.extend(row.candidate.fact for row in judged if row.result.verdict == "SUPPORTED")
@@ -154,13 +157,13 @@ class BatchBuilder:
         for block in parsed.blocks:
             if block.kind != "visual":
                 continue
-            image = prepare_visual(source, parsed, block)
-            observation = observe(image, self.models.vision)
+            image = ingestion_step("visual_prepare", prepare_visual, source, parsed, block)
+            observation = ingestion_step("visual_observe", observe, image, self.models.vision)
             temporary = len(chunks)
-            result = self.extractor.extract(observation.result.description, temporary,
+            result = ingestion_step("extract", self.extractor.extract, observation.result.description, temporary,
                 uncertain_visual=bool(observation.result.uncertainties))
-            resolved = self.resolver.resolve(registered.project_id, result.accepted)
-            judged = self.judge.review_image(resolved.resolved, image, observation, temporary)
+            resolved = ingestion_step("resolve", self.resolver.resolve, registered.project_id, result.accepted)
+            judged = ingestion_step("review", self.judge.review_image, resolved.resolved, image, observation, temporary)
             supported = unique_facts(row.candidate.fact for row in judged
                                      if row.result.verdict == "SUPPORTED")
             # Relations already generate their own endpoint identity evidence.
@@ -193,7 +196,7 @@ class BatchBuilder:
             document_id=registered.document_id, version=registered.version,
             acl_revision=registered.acl_revision, allowed_roles=registered.allowed_roles,
             chunks=tuple(chunks), facts=unique_facts(facts))
-        vectors = self.models.embedding.embed_documents([c.text for c in batch.chunks])
+        vectors = ingestion_step("embed", self.models.embedding.embed_documents, [c.text for c in batch.chunks])
         if len(vectors) != len(batch.chunks):
             raise BatchError("Embedding count mismatch")
         embeddings = {c.ordinal: checked_vector(v, self.dimension)

@@ -1,4 +1,5 @@
 """Explicitly publish one initial registered ReportHub source."""
+from app.telemetry import observed, ingestion_step, ingestion_session, record_ingestion_result
 import argparse
 from collections import Counter
 from time import perf_counter
@@ -22,6 +23,19 @@ def decision_inventory(settings):
     return [(p,i) for p,i,n in rows if n in (i+".pdf",i+".md",i+".docx")]
 
 
+@observed("ingestion","document")
+def publish_one(registered, source, builder, publisher):
+    prepared = builder.build(registered, source)
+    # Existing acceptance gate, before any publication.
+    if source.external_id == "ADR-017" and not any(
+        f.kind == "EXPLAINS" and f.target.key == "ADR-017"
+        for f in prepared.graph.facts
+    ):
+        raise PublicationError("Required demo explanation absent")
+    ingestion_step("publish", publisher.publish, registered, source, prepared)
+    return prepared
+
+
 def publish_sources(sources, builder, publisher):
     """Sequential initial indexing; continue after per-document failures."""
     counts = Counter()
@@ -29,20 +43,16 @@ def publish_sources(sources, builder, publisher):
         started = perf_counter()
         print("INDEXING:", source.filename, flush=True)
         try:
-            prepared = builder.build(registered, source)
-            # Demo acceptance gate, not extraction logic or a fabricated fact.
-            if source.external_id == "ADR-017" and not any(
-                f.kind == "EXPLAINS" and f.target.key == "ADR-017"
-                for f in prepared.graph.facts
-            ):
-                raise PublicationError("Required demo explanation absent")
-            publisher.publish(registered, source, prepared)
+            prepared = publish_one(registered, source, builder, publisher)
         except Exception as exc:
             # Do not leak source text, database errors or model response content.
             counts["failed"] += 1
+            record_ingestion_result("failed")
             print("FAILED:", source.filename, type(exc).__name__, flush=True)
             continue
         counts["published"] += 1
+        record_ingestion_result("published", chunks=len(prepared.graph.chunks),
+                                facts=len(prepared.graph.facts))
         counts["chunks"] += len(prepared.graph.chunks)
         counts["evidence"] += len(prepared.graph.evidence())
         print("Published READY:", source.filename, "version:", registered.version,
@@ -52,6 +62,11 @@ def publish_sources(sources, builder, publisher):
 
 
 def main():
+    with ingestion_session():
+        _main()
+
+
+def _main():
     parser = argparse.ArgumentParser()
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--source",help="Exact registered filename")

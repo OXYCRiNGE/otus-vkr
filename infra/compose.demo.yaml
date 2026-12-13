@@ -276,6 +276,10 @@ services:
 
   bootstrap:
     <<: *app
+    networks: [entry, data, inference, observability]
+    environment:
+      <<: *app-env
+      DK_TELEMETRY_ENABLED: "1"
     command: ["python", "/demo/bootstrap.py"]
     depends_on:
       postgres:
