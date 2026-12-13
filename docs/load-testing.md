@@ -1,6 +1,6 @@
 # 21 — Local GraphRAG load testing
 
-Status: harness authored; measurements pending. Synthetic ReportHub demo only.
+Status: five exploratory runs completed on 13 December 2026. See [measured results](load-test-results.md). Synthetic ReportHub demo only.
 Do not run against external systems or production data. The load runner uses the
 real authenticated HTTP API, no database access, no manufactured JWT, no new
 Keycloak client or password grant, no weakening ACL or changing inference settings.
