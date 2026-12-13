@@ -178,6 +178,13 @@ class EvidenceAgentTest(unittest.TestCase):
         self.llm.structured.side_effect=[self.p,ModelResponseError()]
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
 
+    def test_stage_generation_budgets(self):
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.assertTrue(self.run_agent().sufficient)
+        self.assertEqual([(c.args[1].__name__,c.kwargs["max_tokens"])
+                          for c in self.llm.structured.call_args_list],
+                         [("Plan",512),("Assessment",1024),("Verification",256)])
+
     def test_assessment_failure_diagnostic(self):
         self.llm.structured.side_effect=[self.p,ModelResponseError("private",
             code="incomplete_generation",details={"finish_reason":"length","completion_tokens":768})]

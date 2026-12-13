@@ -62,3 +62,16 @@ Keep generation budgets, prompts, validation, retry policy and smoke criteria un
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke --case employee_rationale --diagnostic
+
+
+## Fifth live run — confirmed generation limit
+
+16/16 model-client and 21/21 evidence-agent tests passed. Employee-only diagnostic reproduced assessment_failed at 30.886 s, ACL PASS, no restricted rationale. Assessment generation took 22.985 s; finish_reason=length, max_tokens=768, completion_tokens=768, prompt_tokens=692, total_tokens=1460. This establishes output truncation, not an HTTP timeout. It does not establish why the model generated so many tokens.
+
+## 16.2.7 — Bounded assessment generation
+
+Raise only assessment output budget to 1024 tokens; planning remains 512 and verification 256. Add concise-output instructions (1–3 sentences for draft, one short missing-information sentence, empty draft/support when no supported answer is possible, one complete JSON object). Keep all schema limits, ACL checks, semantic verification, failure handling and smoke criteria unchanged. No additional retries, role-specific prompts or model changes. At the measured prompt size the requested token budget fits the configured 4096-token model context; this is not a general token-budget guarantee. Prompt and output limit are changed together; their effects are not isolated. Added one stage-budget regression test. Local results pending.
+
+    python -m unittest discover -s ../tests -p test_evidence_agent.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic
