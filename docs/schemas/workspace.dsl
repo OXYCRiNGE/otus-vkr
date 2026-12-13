@@ -51,7 +51,7 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
                 grafana = container "Dashboards" "Пять локальных дашбордов, вход оператора." "Grafana 13.4" "Observability"
             }
         }
-        codeQuery = element "QueryService.answer" "query_service.py" "Получает identity/project/question; проверяет scope и формирует ответ." "Code"
+        codeQuery = element "QueryService.answer" "query_service.py" "Получает identity/project/question; проверяет scope, пути и ссылки; final recheck; формирует ответ." "Code"
         codeAgent = element "EvidenceAgent.run" "agent/workflow.py" "Создаёт StateGraph, guard, model/search helpers; invoke без checkpointer." "Code"
         codeState = element "AgentState" "TypedDict" "question, plan, context, assessment, evidence_ids, histories, followups, trace." "Code"
         codeContracts = element "Plan / Assessment / SearchDecision" "Pydantic contracts" "Типизированные данные и разрешённые действия; также Verification и QuestionCoverage." "Code"
@@ -68,7 +68,6 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
         secScope = element "AccessScope / AuthorizedVersion" "security/access_scope.py" "Область доступа, разрешённые версии и ACL revisions." "Code"
         secRegistry = element "RegistryRepository" "repositories/registry.py" "read_scope, read_citation_filename, list_projects." "Code"
         secRetrieval = element "RetrievalService" "retrieval/search.py" "recheck, retrieve, lookup; проверки scope." "Code"
-        secQuery = element "QueryService.answer" "query_service.py" "Сверяет scope, пути, ссылки; final recheck." "Code"
         developer -> platform "Вопросы и ссылки"
         employee -> platform "Вопросы в пределах ACL"
         operator -> platform "Подготовка и эксплуатация"
@@ -179,10 +178,10 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
         secAuthz -> secRegistry "read_scope"
         secAuthz -> secScope "Возвращает"
         secRetrieval -> secAuthz "Проверяет ACL"
-        secQuery -> secAuthz "Final recheck"
-        secQuery -> secRegistry "read_citation_filename"
+        codeQuery -> secAuthz "Final recheck"
+        codeQuery -> secRegistry "read_citation_filename"
         secRetrieval -> secScope "Фильтрует"
-        secQuery -> secScope "Сверяет"
+        codeQuery -> secScope "Сверяет"
     }
     views {
         systemContext platform "C4_L1_Context" "MVP: локальные экспортированные данные; ERP и корпоративные каналы — целевая интеграция." {
@@ -211,7 +210,7 @@ workspace "DevKnowledge AI" "Фактическая архитектура MVP; 
             title "C4 L4 — EvidenceAgent code"
         }
         custom "Security_Contracts" {
-            include secDep secAuthn secId secQuery secAuthz secRetrieval secRegistry secScope
+            include secDep secAuthn secId codeQuery secAuthz secRetrieval secRegistry secScope
             autoLayout lr
             title "Supplementary — Security contracts"
         }
