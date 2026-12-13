@@ -7,6 +7,7 @@ from app.security.authorization import AccessDenied
 from app.repositories.vector import VectorHit
 from app.models.reranker import RankedPassage
 from app.retrieval.search import RetrievalService, SearchTarget, SearchLimits
+from app.retrieval.contextual_ranking import INSTRUCTION
 
 
 class HybridTest(unittest.TestCase):
@@ -24,7 +25,7 @@ class HybridTest(unittest.TestCase):
         self.graph.get_chunk.side_effect=lambda i,p,c:{str(self.cid):self.chunk,str(self.reason):self.rationale}.get(c)
         self.vector.search.return_value=[VectorHit(chunk_id=self.cid,document_id=self.doc,version=1,score=.9)]
         self.emb.embed_query.return_value=[1,0]
-        self.rank.rerank.side_effect=lambda q,docs,k:[RankedPassage(i,1/(i+1)) for i in range(k)]
+        self.rank.rerank.side_effect=lambda q,docs,k,**kwargs:[RankedPassage(i,1/(i+1)) for i in range(k)]
         self.edge=GraphHop(evidence_id="e1",kind="HAS_DECISION",start=self.component,end=self.decision,
                            source_chunk_id=str(self.cid),document_id=self.doc,version=1)
         self.explanation=GraphHop(evidence_id="e2",kind="EXPLAINS",start=NodeRef(kind="Chunk",key=str(self.reason)),
@@ -53,6 +54,36 @@ class HybridTest(unittest.TestCase):
         result=self.run_search(graph_enabled=False)
         self.assertEqual(len(result.candidates),1)
         self.graph.neighbors.assert_not_called()
+
+    def test_graph_context_used_only_for_ranking(self):
+        result=self.run_search()
+        args,kwargs=self.rank.rerank.call_args
+        self.assertEqual(kwargs["instruction"],INSTRUCTION)
+        self.assertIn("Report Service -HAS_DECISION-> ADR-017",args[1][1])
+        self.assertIn("Chunk -EXPLAINS-> ADR-017",args[1][1])
+        self.assertEqual(result.context[1].chunk.text,"Timeout")
+        self.assertEqual(args[2],2)
+
+    def test_vector_only_uses_same_instruction_without_graph(self):
+        self.run_search(graph_enabled=False)
+        args,kwargs=self.rank.rerank.call_args
+        self.assertEqual(args[1],["Architecture"])
+        self.assertEqual(kwargs["instruction"],INSTRUCTION)
+
+    def test_legacy_diagnostic_unchanged(self):
+        self.run_search(contextual_ranking=False)
+        args,kwargs=self.rank.rerank.call_args
+        self.assertEqual(args[1],["Architecture","Timeout"])
+        self.assertEqual(kwargs,{})
+
+    def test_scope_change_during_ranking_discards_context(self):
+        def changed(*args,**kwargs):
+            self.auth.current_scope.return_value=AccessScope(self.scope.user_id,"reporthub",
+                ("developer",),(AuthorizedVersion(self.doc,1,0),))
+            return [RankedPassage(0,.9),RankedPassage(1,.8)]
+        self.rank.rerank.side_effect=changed
+        with self.assertRaises(AccessDenied):
+            self.run_search()
 
     def test_private_edge_fail_closed(self):
         self.auth.current_scope.return_value=AccessScope(self.scope.user_id,"reporthub",("employee",),

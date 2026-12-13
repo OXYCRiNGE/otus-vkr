@@ -49,14 +49,22 @@ def main():
                         "Restricted candidate reached retrieval")
                 require(not any(h.document_id==private_id for c in result.candidates
                                 for path in c.paths for h in path),"Restricted path reached retrieval")
-        proof = any(c.chunk.document_id==private_id and any(p[-1].kind=="EXPLAINS" for p in c.paths)
-                    for c in hybrid.candidates)
+        def rationale(c):
+            return c.chunk.document_id==private_id and any(
+                path and path[-1].kind=="EXPLAINS" and path[-1].source_chunk_id==c.chunk.chunk_id
+                for path in c.paths)
+        proof = any(rationale(c) for c in hybrid.candidates)
+        selected = any(rationale(c) for c in hybrid.context)
         require(proof==(role=="developer"),"Expected authorized graph rationale mismatch")
+        require(selected==(role=="developer"),"Expected rationale missing from final context or leaked")
+        require(len(hybrid.context)<=5,"Context size exceeded")
+        retrieval.recheck(identity,project,baseline.scope)
+        retrieval.recheck(identity,project,hybrid.scope)
         print(role,"vector candidates:",len(baseline.candidates),
               "hybrid candidates:",len(hybrid.candidates),"nodes:",hybrid.nodes,"edges:",hybrid.edges)
         print("Rationale in graph candidates:",proof,
-              "| in vector-only context:",any(c.chunk.document_id==private_id for c in baseline.context),
-              "| in hybrid context:",any(c.chunk.document_id==private_id for c in hybrid.context))
+              "| private source in vector-only context:",any(c.chunk.document_id==private_id for c in baseline.context),
+              "| exact rationale in hybrid context:",selected)
         print("Selected chunk IDs:",[c.chunk.chunk_id for c in hybrid.context])
     print("Hybrid retrieval smoke PASSED (read-only; no answer generation)")
 

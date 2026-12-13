@@ -8,6 +8,7 @@ from app.graph_models import Contract, Key, NodeRef, GraphHop, StoredChunk
 from app.ingestion.resolution import normalized_name, REPORTHUB_ALIASES
 from app.security.authorization import AccessDenied
 from app.repositories.graph import TYPES
+from app.retrieval.contextual_ranking import INSTRUCTION, contextual_passage
 
 
 class SearchTarget(Contract):
@@ -127,7 +128,7 @@ class RetrievalService:
         return ref
 
     def retrieve(self, identity, project, question, *, query=None, targets=(),
-                 graph_enabled=True, relation_types=None):
+                 graph_enabled=True, relation_types=None, contextual_ranking=True):
         query = question if query is None else query
         if any(not isinstance(q,str) or not q.strip() or len(q.encode("utf-8"))>384
                for q in (question,query)):
@@ -255,9 +256,18 @@ class RetrievalService:
                         raise AccessDenied()
             if not c.chunk.text.strip() or len(c.chunk.text.encode("utf-8"))>512:
                 raise RetrievalError("Chunk outside MVP reranker budget")
+        # Only authorized path triples enrich the rerank input. The selected
+        # evidence remains the original stored chunk, with its separate provenance.
+        # Diagnostic switch is trusted backend configuration, never a model tool argument.
+        documents = [contextual_passage(c) if contextual_ranking and graph_enabled
+                     else c.chunk.text for c in ordered]
         guard()
-        ranked = self.reranker.rerank(question,[c.chunk.text for c in ordered],
-                                      min(self.limits.rerank_top_k,len(ordered)))
+        top_n = min(self.limits.rerank_top_k,len(ordered))
+        if contextual_ranking:
+            # Same instruction for vector-only and hybrid comparisons.
+            ranked = self.reranker.rerank(question,documents,top_n,instruction=INSTRUCTION)
+        else:
+            ranked = self.reranker.rerank(question,documents,top_n)
         guard()
         selected,seen,used = [],set(),0
         for rank in ranked:

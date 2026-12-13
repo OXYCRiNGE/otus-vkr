@@ -40,7 +40,8 @@ def load_fixture():
     service = RetrievalService(auth,GraphRepository(settings,auth),VectorRepository(settings,auth),
                                models.embedding,models.reranker,registry=registry)
     result = service.retrieve(identity,PROJECT,QUESTIONS[0][1],
-        targets=(SearchTarget(entity_type="Component",identifier="ReportService"),))
+        targets=(SearchTarget(entity_type="Component",identifier="ReportService"),),
+        contextual_ranking=False)
     candidates = result.candidates
     service.recheck(identity,PROJECT,result.scope)
     # Resolve names using the actual authorized registry view, not a global catalog.

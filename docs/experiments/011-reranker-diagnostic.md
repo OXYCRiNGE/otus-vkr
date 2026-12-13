@@ -25,3 +25,16 @@ Hold the candidate set and original query fixed in one run. Compare baseline, cu
     docker compose -f compose.yaml exec backend python -m app.retrieval.rerank_context_probe
 
 All new tests and live comparisons pending. No reindexing, GPU changes, model restarts or additional models required.
+
+## Observed factorial comparison
+
+12/12 model-client and 4/4 enrichment tests passed. Fixed set 30 candidates, 13 enriched. Correct explanation rank/score/time: baseline 29/0.00377233/0.527 s; A 26/0.05201186/0.533 s; B 5/0.72694087/0.515 s; AB 2/0.79922509/0.538 s. Instruction score changes were observed (maximum absolute differences 0.40983831882476807 and 0.3105064630508423). AB improves evidence inclusion for this question without an additional model or forced reservation. This is a pilot measurement, not a statistically reliable latency comparison or general quality estimate. Enrichment also promoted some merely related passages; additional evaluation is required.
+
+## Provisional integration
+
+Promote the tested AB policy to the normal retrieval service: generic graph-path enrichment for relevance scoring only, use the same evidence-oriented instruction for both vector-only and hybrid runs. Original chunk content and path provenance are kept separately; enriched strings are not substitutes for source quotes. Existing scope validation and pre/post-reranking rechecks remain mandatory. No special ADR or role-specific ranking rule, no context slot reservation, no changed graph/embedding models, no changes to storage. A trusted internal diagnostic switch retains the previous baseline. Smoke now requires the exact authorized explanation in developer's final context and its absence for employee. New integration tests are pending. This is a provisional selection until multi-question evaluation; graph path noise and missing path coverage remain limitations.
+
+    python -m unittest discover -s ../tests -p test_hybrid_retrieval.py -v
+    python -m unittest discover -s ../tests -p test_rerank_context_probe.py -v
+    docker compose -f compose.yaml up -d --build --no-deps backend
+    docker compose -f compose.yaml exec backend python -m app.retrieval.smoke

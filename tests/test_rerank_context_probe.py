@@ -2,7 +2,7 @@ import unittest
 from uuid import uuid4
 from app.graph_models import NodeRef, GraphHop, StoredChunk
 from app.retrieval.search import Candidate
-from app.retrieval.rerank_context_probe import contextual_passage
+from app.retrieval.contextual_ranking import contextual_passage
 
 
 class ContextProbeTest(unittest.TestCase):
