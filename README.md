@@ -1,127 +1,294 @@
 # DevKnowledge AI
 
-Защищённая мультимодальная платформа корпоративных знаний. OTUS AI Architect.
+**Защищённая мультимодальная платформа корпоративных знаний на основе GraphRAG.**
 
-## Быстрый запуск синтетического демостенда
+Итоговый проект программы OTUS «ИИ-архитектор».
 
-Из корня репозитория: `docker compose -f infra/compose.demo.yaml up -d --build`. Требуется NVIDIA GPU и Docker Compose. Подробности, тестовые учётные записи и диагностика: [Demo Bootstrap](docs/demo-bootstrap.md). Первый чистый запуск подлежит проверке.
+DevKnowledge AI помогает разработчикам, аналитикам и архитекторам находить обоснования технических решений в документации, задачах, таблицах и архитектурных схемах. Платформа объединяет семантический поиск и граф знаний, проверяет права на каждом этапе retrieval и возвращает подтверждённый ответ с метаданными источников.
 
-Ниже сохранены исторические инструкции по поэтапной разработке; они не отражают весь текущий MVP.
+[Архитектурный документ (ADD)](docs/ADD.md) · [ADR](docs/adr/README.md) · [Диаграммы](docs/schemas/README.md) · [Запуск](#быстрый-запуск) · [Результаты](#результаты-экспериментов)
 
-## Состояние реализации
+## Возможности
 
-Реализованы FastAPI, конфигурация, liveness/readiness, Docker Compose для PostgreSQL, Neo4j, Qdrant и Keycloak с собственной БД, Authentication Adapter и защищённый GET /api/v1/me. Пользователь подтвердил запуск Keycloak, импорт realm и вход двух пользователей в Account Console. Проверка токенов приложения через Swagger ещё предстоит. Предметная авторизация, схема данных, ACL, ingestion, LangGraph, модели, frontend, gateway, Vault и observability ещё не реализованы. Health endpoints проверяют только базовую инфраструктуру; READY не означает готовность GraphRAG.
+- Мультимодальный ingestion: PDF, DOCX, Markdown, JSON задач, PNG/JPEG; структурный парсинг и локальная VLM для визуальных фрагментов.
+- Schema-first граф знаний: компоненты, архитектурные решения, документы и чанки; шесть типов связей с provenance.
+- Hybrid GraphRAG: Qdrant, точный поиск, ограниченный обход Neo4j, reranking.
+- Управляемый LangGraph: планирование, выбор доказательств, проверка ответа и до двух дополнительных поисков.
+- Keycloak OIDC + PKCE, проектный RBAC и ACL документов, чанков и подтверждающих отношений. Права проверяются до передачи контекста модели и при выдаче ответа.
+- Локальный inference на одной RTX 4070 12 GB: AWQ, embeddings и reranker.
+- OpenTelemetry, Jaeger, Prometheus и пять Grafana-дашбордов.
+- Автоматизированное развёртывание синтетического демостенда через Docker Compose.
 
-## Запуск bootstrap (из корня проекта)
+## Архитектура
 
-1. Скопировать `infra/.env.example` в `infra/.env`. Указать пять разных непустых секретов (предпочтительно случайных; минимальная длина определяется самим сервисом). Например, `python -c "import secrets; print(secrets.token_hex(24))"` пять раз. Не коммитить `.env`.
-2. В терминале:
+```mermaid
+flowchart TB
+    U["Пользователь"] --> UI["Web UI / Nginx"]
+    U --> IAM["Keycloak"]
+    UI --> API
 
-```sh
-cd infra
-docker compose config --quiet
-docker compose up -d --build
-docker compose ps
+    subgraph CP["Control Plane — Backend"]
+        API["FastAPI / Authorization / QueryService"] --> AG["EvidenceAgent / LangGraph"]
+        AG --> RET["RetrievalService"]
+        ING["Ingestion Pipeline"]
+    end
+
+    SRC["Документы / локальные экспорты"] --> ING
+
+    subgraph DP["Data Plane"]
+        PG[("PostgreSQL — Registry / ACL")]
+        NEO[("Neo4j — Graph / Chunks")]
+        QD[("Qdrant — Vectors")]
+        FS[("Originals")]
+        LLM["vLLM — LLM / VLM"]
+        EMB["vLLM — Embedding"]
+        RR["vLLM — Reranker"]
+    end
+
+    API -->|JWKS| IAM
+    API -->|Scope / citations| PG
+    RET -->|ACL| PG
+    RET --> NEO
+    RET --> QD
+    RET --> EMB
+    RET --> RR
+    AG --> LLM
+    ING --> PG
+    ING --> FS
+    ING --> NEO
+    ING --> QD
+    ING --> LLM
+    ING --> EMB
+
+    subgraph OB["Observability"]
+        OT["OTel Collector"] --> J["Jaeger"]
+        P["Prometheus"] -->|Scrape| OT
+        G["Grafana"] --> P
+    end
+
+    API -.-> OT
+    ING -.-> OT
+    P -.->|Metrics| LLM
+    P -.-> EMB
+    P -.-> RR
 ```
 
-3. Открыть `http://localhost:8000/health/live` и `http://localhost:8000/health/ready`. Первый ожидаемо возвращает HTTP 200; второй возвращает HTTP 200, когда три БД приложения и OIDC discovery Keycloak доступны с настроенными учётными данными, иначе HTTP 503. Swagger: `http://localhost:8000/docs`.
+Упрощённое представление MVP. PostgreSQL — источник истины о правах и активных версиях, Neo4j и Qdrant — производные представления. Ingestion выполняется доверенным операторским CLI из Backend, а не пользовательским HTTP API. Все inference endpoints локальны.
 
-4. Логи: `docker compose logs backend`. Остановка: `docker compose down` (тома сохраняются).
+Полная архитектура, включая отдельную БД Keycloak, сетевые зоны и целевое корпоративное развёртывание, представлена в [ADD](docs/ADD.md) и исходных диаграммах:
 
-Базы не публикуют порты на хост. Backend опубликован только на loopback; сеть `data` внутренняя. Это локальный bootstrap, не целевое защищённое развертывание. Сеть `entry` допускает исходящие соединения; полная изоляция и сетевые политики будут настроены позже. Для автономного контура образы и зависимости должны быть заранее доставлены во внутреннее хранилище; стандартная сборка может обращаться к публичным реестрам.
+| Диаграмма | Файл |
+|---|---|
+| C4 L1–L4 | [Structurizr DSL](docs/schemas/workspace.dsl) / [Draw.io](docs/schemas/workspace.drawio) |
+| Deployment | [Локальный MVP и целевая архитектура](docs/schemas/deployment.drawio) |
+| Sequence | [Запрос и ACL-aware retrieval](docs/schemas/sequence-graphrag.drawio) |
+| ER | [Registry, RBAC и межхранилищная модель](docs/schemas/er-model.drawio) |
+| Data Flow | [Ingestion и Query](docs/schemas/data-flow.drawio) |
+| Knowledge Ontology | [Узлы, отношения и provenance](docs/schemas/knowledge-ontology.drawio) |
+| State Machine | [LangGraph](docs/schemas/langgraph-state-machine.drawio) |
 
-## Unit-тесты
+## Технологический стек
 
-Из корня репозитория:
+| Слой | Технологии |
+|---|---|
+| Backend | Python, FastAPI, Uvicorn, Pydantic |
+| Orchestration | LangGraph 1.0.10 |
+| Frontend | HTML/CSS/JavaScript, Nginx, keycloak-js |
+| IAM | Keycloak 26.8.2 |
+| Storage | PostgreSQL 16, Neo4j 5.26 Community, Qdrant 1.13.4 |
+| Parsing | PyMuPDF, python-docx, Pillow |
+| Inference | vLLM 0.35.0 |
+| Observability | OpenTelemetry, Jaeger 2.23.0, Prometheus 3.17.0, Grafana 13.4.0 |
+| Infrastructure | Docker Compose |
+
+### Модельный runtime
+
+| Роль | Модель | Формат весов | GPU memory utilization |
+|---|---|---|---:|
+| LLM / VLM | cyankiwi/Qwen3.5-4B-AWQ-4bit | AWQ INT4 | 0.52 |
+| Embedding | Qwen/Qwen3-Embedding-0.6B | FP16 | 0.16 |
+| Reranker | Qwen/Qwen3-Reranker-0.6B | FP16 | 0.16 |
+
+LLM и VLM используют один экземпляр мультимодальной модели. Embedding dimension — 768. Доли GPU memory utilization являются настройками vLLM, а не замерами фактического потребления. Подробности выбора и ограничения — [ADR-012](docs/adr/0012-model-selection-serving.md).
+
+## Быстрый запуск
+
+### Требования
+
+- Docker Compose v2 и Linux-контейнеры; на Windows — Docker Desktop с WSL2.
+- NVIDIA GPU с поддержкой контейнерного GPU-доступа. Проверенный стенд: RTX 4070 12 GB, i7-12700K, 32 GB RAM.
+- Достаточно места для образов, весов и данных; для первичной подготовки — Интернет или доступ к разрешённым зеркалам.
+
+Если уже запущен другой профиль DevKnowledge AI, остановите его перед запуском demo, чтобы освободить GPU и host-порты. Не удаляйте его тома.
+
+### 1. Запустить стек
 
 ```sh
-python -m pip install -r backend/requirements.txt pytest
-# Linux/macOS
-PYTHONPATH=backend python -m pytest tests/test_bootstrap.py tests/test_authentication.py -q
-# PowerShell
-$env:PYTHONPATH="backend"; python -m pytest tests/test_bootstrap.py tests/test_authentication.py -q
+git clone https://github.com/OXYCRiNGE/otus-vkr.git
+cd otus-vkr
+docker compose -f infra/compose.demo.yaml up -d --build
+docker compose -f infra/compose.demo.yaml ps -a
 ```
 
-Тесты имитируют ответы зависимостей и проверяют обработку ошибок, а не реальное соединение с БД. Проверка Compose и интеграционные тесты выполняются в окружении с Docker.
+Ручное создание `.env`, миграция БД, загрузка моделей и назначение тестовых ролей для demo не требуются. При первом запуске выполняются подготовка моделей и индексация 15 синтетических источников; последующий запуск использует сохранённые данные. Индексация зависит от результатов модели: при недостаточном подтверждении обязательных фактов публикация может завершиться отказом.
+
+Дождитесь успешного завершения одноразовых задач подготовки и запуска Backend/Frontend. Подробности и восстановление после ошибок: [инструкция запуска](docs/demo-bootstrap.md).
+
+### 2. Открыть интерфейс
+
+| Сервис | Адрес |
+|---|---|
+| DevKnowledge AI | http://localhost:3000 |
+| Backend / Swagger | http://localhost:8000/docs |
+| Keycloak | http://localhost:8080 |
+| Grafana | http://localhost:3001 |
+| Jaeger | http://localhost:16686 |
+| Prometheus | http://localhost:9090 |
+
+Используйте именно localhost:3000 для Web UI. Все опубликованные порты привязаны к loopback; inference и БД доступны внутри Docker-сетей. Swagger может зависеть от внешних ресурсов; локальный Web UI поставляется без CDN.
+
+### 3. Проверить готовность и остановить
+
+```sh
+curl http://localhost:8000/health/live
+curl http://localhost:8000/health/ready
+docker compose -f infra/compose.demo.yaml logs --tail=80 backend
+```
+
+Readiness подтверждает базовые зависимости, не качество ответа и не полную готовность всех моделей. Grafana использует сохранённый локальный пароль; настройка и диагностика описаны в [Observability](docs/observability.md).
+
+Остановка с сохранением данных:
+
+```sh
+docker compose -f infra/compose.demo.yaml down
+```
+
+Не используйте `down -v` для обычного перезапуска: удаление томов уничтожает данные и кэш моделей.
+
+## Демонстрация разграничения доступа
+
+Учебный проект — **ReportHub**. Открытая архитектурная схема связывает Report Service с ADR-017. Закрытый PDF содержит причину перехода на очередь и доступен только разработчику.
+
+| Тестовая учётная запись | Demo-пароль | Роль |
+|---|---|---|
+| developer | DeveloperDemo2026! | developer |
+| employee | EmployeeDemo2026! | employee |
+
+Пароли выше предназначены исключительно для синтетического локального демостенда. Не используйте их с реальными данными или при публикации сервиса в сеть.
+
+Войдите в Web UI, выберите ReportHub и задайте вопрос:
+
+> Почему сервис отчётов перевели на очередь?
+
+| Пользователь | Ожидаемый результат по проверенному сценарию |
+|---|---|
+| developer | Обоснование: формирование отчёта занимало 95 секунд при HTTP timeout 30 секунд; citation ADR-017.pdf, версия 1, страница 1 |
+| employee | `insufficient_evidence`: нейтральный ответ о недостатке подтверждений, пустой список sources |
+
+Выйдите из первой учётной записи и войдите под второй либо используйте отдельные браузерные профили. ACL проверяется сервером независимо от интерфейса. Fresh indexing может изменить качество извлечения, поэтому результаты не гарантируются для каждого повторного запуска.
+
+### API
+
+`POST /api/v1/query` принимает access token Keycloak в заголовке Authorization: Bearer и JSON:
+
+```json
+{
+  "project_id": "reporthub",
+  "question": "Почему сервис отчётов перевели на очередь?"
+}
+```
+
+Ответ содержит `status` (`answered` или `insufficient_evidence`), `answer` и `sources` (filename, version, locator, nullable page). Прямое скачивание оригинала через API не реализовано. Отсутствующий/невалидный JWT — 401, запрещённый доступ — 403, невалидное тело — 422, известная техническая ошибка — 503.
+
+## Результаты экспериментов
+
+### Vector RAG vs GraphRAG
+
+Синтетический корпус ReportHub: в исходной индексации 15 источников, 91 чанк, 122 evidence edges. Сравнение — 48 измеренных прогонов, 20 основных наблюдений на режим, дополнительные кейсы учитываются отдельно.
+
+| Метрика | Vector RAG | GraphRAG |
+|---|---:|---:|
+| Status accuracy | 60% | 100% |
+| Lexical fact recall | 33.33% | 77.78% |
+| Citation source recall | 33.33% | 66.67% |
+| Final-context source recall | 66.67% | 100% |
+| ACL checks (включая optional case) | 24/24 | 24/24 |
+| Mean latency | 7.13 s | 12.43 s |
+
+GraphRAG увеличил полноту извлечения разрешённых доказательств при росте средней задержки на 74.29%. Ручной разбор пяти основных кейсов: Vector RAG — 3 корректных, GraphRAG — 4 корректных и 1 частичный. Status accuracy не равна семантической точности. Результаты ограничены учебными сценариями.
+
+[Полный отчёт evaluation](docs/experiments/017-evaluation.md) · [Индексация корпуса](docs/experiments/009-corpus-indexing.md)
+
+### Нагрузочное тестирование
+
+RTX 4070 12 GB, локальный Compose, реальные authenticated HTTP-запросы.
+
+| Роль | Параллельные клиенты | Запросы | RPS | Средняя latency |
+|---|---:|---:|---:|---:|
+| developer | 1 | 8/8 | 0.0655 | 15.28 s |
+| developer | 2 | 8/8 | 0.0967 | 19.65 s |
+| developer | 4 | 8/8 | 0.1120 | 29.33 s |
+| developer | 8 | 8/8 | 0.1237 | 49.05 s |
+| employee | 2 | 6/6 | 0.0706 | 25.77 s |
+
+38/38 запросов получили валидные ответы HTTP 200; технических ошибок и тайм-аутов не было. Максимальная наблюдавшаяся задержка — 64.67 s. Это короткие closed-loop серии, не измерение максимальной устойчивой нагрузки или production SLA.
+
+[Отчёт о нагрузке](docs/load-test-results.md) · [Методика](docs/load-testing.md)
+
+## Observability и тестирование
+
+В Grafana доступны пять provisioned dashboards: API, Agent, Inference, Security, Ingestion. Jaeger показывает локальные трейсы HTTP-запросов и агентных операций; Prometheus собирает метрики Collector и трёх vLLM. Проверены транспорт OTLP, отображение дашбордов, 5/5 scrape targets и экспорт application counter. Промпты, ответы и исходные документы не включаются в предусмотренные атрибуты телеметрии.
+
+Проверка транспорта на работающем demo:
+
+```sh
+docker compose -f infra/compose.demo.yaml --profile diagnostics run --rm --no-deps telemetry-smoke
+```
+
+Пример целевых unit-тестов (PowerShell, из корня, с запущенным Backend):
+
+```powershell
+Get-Content -Raw -Encoding UTF8 tests/test_evidence_agent.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+Get-Content -Raw -Encoding UTF8 tests/test_query_api.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+Get-Content -Raw -Encoding UTF8 tests/test_telemetry.py | docker compose -f infra/compose.demo.yaml exec -T backend python -
+```
+
+Подробности и оставшиеся проверки — [Observability](docs/observability.md), [evaluation regression](docs/experiments/017-evaluation.md). Тесты не следует запускать с удалением рабочего корпуса.
+
+## Структура репозитория
+
+```text
+backend/              FastAPI, security, ingestion, retrieval, agent, telemetry
+frontend/             Web UI, Nginx, OIDC
+infra/                Docker Compose, migrations, model serving, observability
+data/                 Синтетический корпус ReportHub
+tests/                Unit, integration, evaluation, security, load
+docs/
+  ADD.md              Architecture Design Document
+  adr/                13 архитектурных решений
+  schemas/            Structurizr DSL и Draw.io
+  experiments/        Протоколы и результаты экспериментов
+  load-test-results.md
+  observability.md
+  air-gap-testing.md
+```
 
 ## Документация
 
-- `docs/adr/` — архитектурные решения.
-- `docs/schemas/` — Structurizr и Draw.io.
-- `data/` — учебный корпус.
+| Документ | Содержание |
+|---|---|
+| [ADD](docs/ADD.md) | Единое описание архитектуры и соответствия заданию |
+| [ADR](docs/adr/README.md) | Архитектурные решения, альтернативы, реализация |
+| [Архитектурные схемы](docs/schemas/README.md) | C4, Deployment, Sequence, ER, DFD, Ontology, State Machine |
+| [Руководство запуска](docs/demo-bootstrap.md) | Подготовка demo, учётные записи, восстановление |
+| [Ingestion](docs/ingestion.md) | Контракты обработки документов |
+| [Evaluation](docs/experiments/017-evaluation.md) | Сравнение retrieval и качества ответов |
+| [Нагрузочный отчёт](docs/load-test-results.md) | RPS, latency, результаты ACL smoke |
+| [Observability](docs/observability.md) | Метрики, трейсы, dashboards, проверка |
+| [Air-gap](docs/air-gap-testing.md) | Протокол автономного режима |
 
-## Keycloak (локальная разработка)
+## Границы MVP
 
-- Админ-панель: http://localhost:8080/admin — вход с `KEYCLOAK_ADMIN_USERNAME` и `KEYCLOAK_ADMIN_PASSWORD` из локального `.env`.
-- Realm `devknowledge` импортируется при первом запуске. В Users создайте две тестовые учётные записи, назначьте им уникальные локальные пароли. Проектные роли будут храниться в БД приложения после реализации ACL.
-- Проверка discovery: http://localhost:8080/realms/devknowledge/.well-known/openid-configuration; issuer должен быть `http://localhost:8080/realms/devknowledge`.
-- Для backend внутренний адрес получения JWKS — `http://keycloak:8080/realms/devknowledge/protocol/openid-connect/certs`; ожидаемый issuer остаётся внешним.
-- `start-dev` и HTTP используются исключительно для локального запуска; не публиковать порты наружу. Обновление realm JSON не меняет уже импортированный realm автоматически.
-- JWT-валидация реализована на PyJWT[crypto] с RS256, проверкой issuer, audience, срока, обязательных claims, типа Bearer и subject. JWKS берутся по доверенному внутреннему адресу; ключи кэшируются до 300 секунд. Проектные права реализованы в AuthorizationService; первоначальное назначение ролей выполняется вручную. Пользователи не создаются автоматически.
+Платформа предназначена для локальной демонстрации на синтетических данных. Реализованы первичная публикация документов и защищённый GraphRAG, но не полный lifecycle обновления/удаления и не персистентная история сообщений. Модели работают локально, однако фактический disconnected runtime и чистый повторный запуск ещё требуют приёмки. Production TLS, Vault, LB, HA, централизованное управление секретами и egress policy представлены как целевая архитектура, а не готовая конфигурация. Часть расширенных проверок безопасности и Observability отложена; точный перечень приведён в ADD.
 
-## Проверка OIDC после обновления backend
-
-Сохранить изменённые файлы в локальную копию репозитория, включая обе папки `backend/app/security` и `backend/app/api` с `__init__.py`. Не заменять локальный `.env`.
-
-```sh
-cd infra
-docker compose up -d --build --no-deps backend
-docker compose logs --tail=80 backend
-```
-
-1. Открыть http://localhost:8000/docs (именно localhost, не 127.0.0.1: redirect URI зарегистрирован с localhost).
-2. Вызвать GET /api/v1/me без авторизации: ожидается 401.
-3. Нажать Authorize, выбрать scope openid, оставить client_id devknowledge-web, client_secret пустым. Войти в Keycloak через Authorization Code + PKCE, согласиться на вход при необходимости.
-4. Вызвать GET /api/v1/me: ожидается 200, поля issuer, subject и username. Для developer и employee subject различается. Не копировать токен в логи или переписку.
-5. Для смены пользователя использовать отдельный профиль браузера/новую приватную сессию после закрытия всех приватных окон либо выйти из сессии Keycloak через Account Console. Logout в Swagger сам по себе не завершает SSO-сессию.
-
-401 означает отсутствие/невалидность токена; 503 означает недоступность доверенного JWKS при необходимости получить ключ. При ошибке сообщить HTTP status и безопасное сообщение, без JWT, паролей и секретов.
-
-Unit-тесты используют реальные RSA-подписи с локальными тестовыми ключами, но имитируют ответы JWKS и БД. Проверка Swagger в браузере и реального токена Keycloak не проведена в среде разработки. JWT может оставаться действительным до истечения TTL; немедленный отзыв проектных прав будет обеспечен отдельным Authorization Service. Swagger UI пока использует стандартные CDN-ресурсы FastAPI: для автономного контура нужно включить локальные статические ресурсы или отдельный локальный frontend.
-
-## PostgreSQL: реестр и проектные роли
-
-После подтверждения входа двух пользователей через Swagger применить миграцию в БД **devknowledge** (не keycloak). Из папки `infra`, PowerShell:
-
-```powershell
-Get-Content -Raw migrations/0001_registry.sql | docker compose exec -T postgres psql -U devknowledge -d devknowledge -v ON_ERROR_STOP=1
-Get-Content -Raw ../tests/test_registry.sql | docker compose exec -T postgres psql -U devknowledge -d devknowledge -v ON_ERROR_STOP=1
-```
-
-Миграция однократная, транзакционная; повторное выполнение после успешной установки не требуется. Smoke test выполняется с откатом тестовых строк и должен вывести `Registry smoke test PASSED`. SQL пока не проверялся на реальном PostgreSQL в среде автора.
-
-Для первичного назначения проектных ролей получи `subject` каждого пользователя из `/api/v1/me` в соответствующей сессии. Не используй username вместо subject и не копируй JWT. Подставь два разных значения в следующую команду (PowerShell):
-
-```powershell
-Get-Content -Raw migrations/seed-demo.sql | docker compose exec -T postgres psql -U devknowledge -d devknowledge -v ON_ERROR_STOP=1 -v developer_sub="ID_DEVELOPER" -v employee_sub="ID_EMPLOYEE"
-```
-
-Seed предназначен только для первоначальной настройки синтетического ReportHub, не для регулярного восстановления ролей после отзыва. Роль привязана к членству в проекте; ACL документа разрешает определённые роли этого же проекта. Представление `authorized_document_versions` возвращает только разрешённые пары документ/активная READY-версия. Документы ещё не импортированы; пустое представление на этом этапе нормально. Backend читает это представление через RegistryRepository и AuthorizationService. Не передавать пользователю результаты запросов по чужим identity; параметры должен брать backend из проверенного JWT.
-
-
-## Проверка Authorization Service
-
-OIDC-вход и SQL smoke test подтверждены пользователем локально. Новые Python-тесты используют подменённые DB-соединения и аутентификацию; реальное подключение нового репозитория проверяется следующим сценарием.
-
-После `seed-demo.sql` перенесите новые `backend/app/repositories/`, `backend/app/security/access_scope.py`, `backend/app/security/authorization.py`, `backend/app/api/access.py`, обновлённый `backend/app/main.py` и `tests/test_authorization.py` в локальную копию. Другие файлы security и api не удалять. Из infra:
-
-```powershell
-docker compose up -d --build --no-deps backend
-```
-
-В Swagger (`http://localhost:8000/docs`) авторизуйтесь и вызовите `GET /api/v1/projects/{project_id}/access` с `project_id=reporthub`. Ожидается 200 и `roles: ["developer"]` для developer, `roles: ["employee"]` для employee. Без токена — 401; неизвестный проект или отсутствие членства/ролей — одинаковый 403; недоступный реестр — 503. Для смены пользователя используйте отдельную браузерную сессию. Endpoint `/api/v1/me` по-прежнему возвращает подтверждённую личность даже без проектных ролей.
-
-Внутренний `AccessScope` содержит разрешённые пары document_id/version и acl_revision, но диагностический API возвращает только проект и роли. Snapshot не является постоянным разрешением: перед получением защищённых данных и передачей в модель требуется актуальная проверка. Графовый ACL, фильтрация Qdrant, финальная проверка контекста ещё не реализованы.
-
-```powershell
-# Из корня проекта
-$env:PYTHONPATH="backend"; python -m pytest tests/test_authorization.py -q
-```
-
-## Neo4j schema (14.1)
-
-See [graph storage contract](docs/graph-storage.md) for initialization and the live smoke test. Run after the PostgreSQL registry and OIDC/RBAC checks. No ingestion or graph API is enabled yet.
-
-## Storage ACL integration (14.6–14.7)
-
-See [storage ACL integration](docs/storage-acl-integration.md) for the real three-store smoke test and its scope. Run only in local development after initializing PostgreSQL, Neo4j and Qdrant.
+Не разворачивайте текущий demo-профиль с реальными корпоративными данными и не публикуйте его интерфейсы за пределами localhost.
