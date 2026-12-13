@@ -32,3 +32,14 @@ Draw.io — редактируемый XML; компоновка автомат�
 [sequence-graphrag.drawio](sequence-graphrag.drawio) — две страницы: полный пользовательский запрос и ACL-aware retrieval. Фактический POST /api/v1/query, OIDC Authorization Code + PKCE, JWT и current_scope до агента; plan → initial → assess → select_evidence → verify → coverage, условные refine/followup (до двух), final_recheck и citations. Возвращается проверенный draft, без новой генерации после verify/coverage. При insufficient_evidence — фиксированный текст и пустой sources; JWT — 401, запрет доступа — 403, технический сбой — 503, валидация тела — 422. Вторая страница: embedding, Qdrant prefilter, Neo4j bounded BFS с provenance, rerank и бюджет контекста. Повторяющиеся ACL-проверки сгруппированы, телеметрия асинхронна.
 
 Основание: backend/app/api/query.py, security/dependencies.py, query_service.py, agent/workflow.py, retrieval/search.py, telemetry.py, frontend/app.js, nginx.conf. Визуальное открытие в Draw.io не выполнялось.
+
+## ER Diagram
+
+[er-model.drawio](er-model.drawio) — две страницы, физическая реляционная схема и межхранилищная модель.
+
+- PostgreSQL: десять таблиц из миграции 0001 (включая schema_migrations), PK/FK, составное членство проекта и роли, ACL документа, версии, active/pending FK и вычисляемое представление authorized_document_versions. Активная версия может ссылаться только на READY; ACL берётся из актуального реестра. Роли читаются из project_member_roles в запросе SCOPE_SQL, а не из колонок самого представления. Sessions хранит только метаданные; в текущем query API нет сохранения истории сообщений.
+- Neo4j: Document идентифицируется проектом, документом и версией; Chunk — проектом и chunk_id; Component/Decision — проектом и entity_id. Шесть типов отношений, каждое имеет provenance и ACL metadata. Видимость канонических сущностей определяется разрешёнными доказательствами, а не самим наличием узла.
+- Qdrant: knowledge_chunks_v1, UUID точки = chunk_id, 768-мерный embedding, Cosine, шесть индексируемых полей payload. Текст хранится в Neo4j, не в payload. Связи с PostgreSQL и Neo4j логические, без физических межбазовых FK; публикация и проверки Backend обеспечивают согласованность. При staging наличие точки или ребра не означает доступность версии.
+- Оригиналы связаны через file_ref. Telemetry хранится вне registry (Prometheus/Jaeger). Таблицы messages и audit_logs отсутствуют; не выдаём их за реализованные.
+
+Основание: infra/migrations/0001_registry.sql, backend/app/graph_models.py, repositories/{registry,graph,vector}.py и config.py. Визуальное открытие в Draw.io не выполнялось; связи проверены на наличие целевых элементов.
