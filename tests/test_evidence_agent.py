@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 from unittest.mock import Mock
 from uuid import uuid4
-from app.agent.workflow import EvidenceAgent, Plan, Assessment
+from app.agent.workflow import EvidenceAgent, Plan, Assessment, Verification
 from app.graph_models import StoredChunk, NodeRef, GraphHop
 from app.retrieval.search import Candidate, RetrievalResult, SearchLimits
 from app.security.access_scope import AccessScope, AuthorizedVersion
@@ -27,13 +27,14 @@ class EvidenceAgentTest(unittest.TestCase):
         self.r.reranker.rerank.return_value=[RankedPassage(0,.9),RankedPassage(1,.8)]
         self.p=Plan(query="query",search_targets=[])
         self.agent=EvidenceAgent(self.r,self.llm)
+        self.verified=Verification(reason="Supported by source",verdict="supported")
 
     def result(self,*chunks):
         return RetrievalResult(chunks,chunks,0,0,self.scope)
 
     def action(self,action,query="",targets=None):
         return Assessment(draft_answer="Supported answer" if action=="sufficient" else "",
-            support=[{"evidence":1,"quote":"Evidence"}] if action=="sufficient" else [],
+            support=[{"evidence":1}] if action=="sufficient" else [],
             missing_information="" if action=="sufficient" else "More information needed",
             next_action=action,query=query,search_targets=targets or [])
 
@@ -41,10 +42,10 @@ class EvidenceAgentTest(unittest.TestCase):
         return self.agent.run("identity","project","why?")
 
     def test_sufficient(self):
-        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
-        self.assertEqual(result.trace,("plan","initial_hybrid","assess"))
+        self.assertEqual(result.trace,("plan","initial_hybrid","assess","verify"))
         self.assertTrue(self.r.retrieve.call_args.kwargs["graph_enabled"])
 
     def explanation(self, doc=None):
@@ -59,7 +60,7 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_assessment_receives_graph_and_original_text(self):
         self.r.retrieve.return_value=self.result(self.explanation())
-        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
         result=self.run_agent()
         packet=json.loads(self.llm.structured.call_args.args[0][1]["content"])
         excerpt=packet["excerpts"][0]
@@ -70,7 +71,7 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_unauthorized_graph_never_reaches_assessment(self):
         self.r.retrieve.return_value=self.result(self.explanation(uuid4()))
-        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
         with self.assertRaises(AccessDenied):
             self.run_agent()
         self.assertEqual(self.llm.structured.call_count,1)
@@ -79,18 +80,54 @@ class EvidenceAgentTest(unittest.TestCase):
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.explanation())]
         self.r.reranker.rerank.return_value=[RankedPassage(0,.9)]
         self.llm.structured.side_effect=[self.p,self.action("graph_search",targets=[
-            {"entity_type":"Component","identifier":"Example Service"}]),self.action("sufficient")]
+            {"entity_type":"Component","identifier":"Example Service"}]),self.action("sufficient"),self.verified]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
         self.assertEqual(result.followups,1)
         self.assertEqual(len(result.context),1)
         self.assertTrue(result.context[0].paths)
 
-    def test_sufficient_requires_exact_quote(self):
-        assessment=self.action("sufficient").model_copy(update={
-            "support":[self.action("sufficient").support[0].model_copy(update={"quote":"invented"})]})
+    def test_sufficient_rejects_duplicate_reference(self):
+        support=self.action("sufficient").support
+        assessment=self.action("sufficient").model_copy(update={"support":support*2})
         self.llm.structured.side_effect=[self.p,assessment]
         self.assertEqual(self.run_agent().stop_reason,"assessment_failed")
+        self.assertEqual(self.llm.structured.call_count,2)
+
+    def test_verifier_receives_only_cited_original_sources(self):
+        self.r.retrieve.return_value=self.result(self.c,self.other)
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
+        self.assertTrue(self.run_agent().sufficient)
+        packet=json.loads(self.llm.structured.call_args.args[0][1]["content"])
+        self.assertEqual(packet["excerpts"],[{"evidence":1,"text":"Evidence"}])
+        self.assertEqual(packet["draft"],"Supported answer")
+
+    def test_verifier_rejects_incomplete_or_unsupported(self):
+        for verdict in ("incomplete","unsupported"):
+            with self.subTest(verdict=verdict):
+                self.llm.structured.side_effect=[self.p,self.action("sufficient"),
+                    Verification(reason="Draft does not answer question",verdict=verdict)]
+                result=self.run_agent()
+                self.assertFalse(result.sufficient)
+                self.assertEqual(result.stop_reason,"insufficient")
+
+    def test_verification_failure_is_not_sufficient(self):
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),ModelResponseError()]
+        self.assertEqual(self.run_agent().stop_reason,"verification_failed")
+
+    def test_scope_change_during_verification(self):
+        def changed(*args,**kwargs):
+            self.r.recheck.side_effect=AccessDenied()
+            return self.verified
+        answers=iter([self.p,self.action("sufficient")])
+        def respond(*args,**kwargs):
+            try:
+                return next(answers)
+            except StopIteration:
+                return changed()
+        self.llm.structured.side_effect=respond
+        with self.assertRaises(AccessDenied):
+            self.run_agent()
 
     def test_sufficient_requires_valid_evidence_id(self):
         assessment=self.action("sufficient").model_copy(update={
@@ -106,14 +143,14 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_assessments_retained_for_operator(self):
         self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
-                                       self.action("sufficient")]
+                                       self.action("sufficient"),self.verified]
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
         result=self.run_agent()
         self.assertEqual([a.next_action for a in result.assessments],["vector_search","sufficient"])
 
     def test_followup(self):
         self.llm.structured.side_effect=[self.p,self.action("vector_search","refined"),
-                                       self.action("sufficient")]
+                                       self.action("sufficient"),self.verified]
         self.r.retrieve.side_effect=[self.result(self.c),self.result(self.other)]
         result=self.run_agent()
         self.assertTrue(result.sufficient)
@@ -152,7 +189,7 @@ class EvidenceAgentTest(unittest.TestCase):
 
     def test_empty_context_cannot_be_sufficient(self):
         self.r.retrieve.return_value=self.result()
-        self.llm.structured.side_effect=[self.p,self.action("sufficient")]
+        self.llm.structured.side_effect=[self.p,self.action("sufficient"),self.verified]
         self.assertFalse(self.run_agent().sufficient)
 
 

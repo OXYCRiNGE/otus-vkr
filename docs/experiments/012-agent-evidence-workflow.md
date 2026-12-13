@@ -39,3 +39,12 @@ Make the model produce a short evidence-based draft, exact source quotes and mis
     python -m unittest discover -s ../tests -p test_evidence_agent.py -v
     docker compose -f compose.yaml up -d --build --no-deps backend
     docker compose -f compose.yaml exec backend python -m app.agent.smoke --diagnostic
+
+
+## Third live run
+
+15/15 unit tests passed. Developer draft correctly stated 95 s versus 30 s and continued server operation; proposed sufficient with source 2, but structural quote validation rejected it (14.861 s). The actual model quote was not printed, so the specific mismatch is unknown. Employee draft merely cited the implementation task as a cause; proposed sufficient with source 1, also rejected by structural validation (12.773 s). Unknown tariff insufficient/no_progress, one followup, 9.656 s. ACL passed all three. Overall quality check failed.
+
+## 16.2.5 — Source references and semantic verification
+
+Replace model-transcribed quotes with typed local evidence references. Backend resolves exact original source texts, validates reference range/uniqueness and completeness, and calls a separate structured verifier on the draft, question and cited authorized evidence only. Verifier distinguishes factual support from answering the question; rejection returns insufficient rather than releasing an ungrounded draft. A model/structural failure remains a failure. Rejected drafts stop conservatively in the MVP rather than triggering additional search. ACL rechecks before and after model calls preserved; diagnostic records verifier verdict. Same local LLM, one extra model call on a proposed sufficient answer; semantic verification is fallible and not independent in model weights. Smoke retains prior quality criteria and adds developer citation/timing checks. No hardcoded fixture facts in production workflow. Four new unit tests; live results pending.

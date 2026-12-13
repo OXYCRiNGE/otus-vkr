@@ -99,12 +99,26 @@ def main():
                 print("  draft:",a.draft_answer)
                 print("  missing:",a.missing_information)
                 print("  query:",a.query,flush=True)
+            for i,v in enumerate(result.verifications,1):
+                print(f"Verification {i}: {v.verdict} — {v.reason}",flush=True)
         if result.sufficient!=expected_sufficient:
             failures.append(case+": unexpected sufficiency")
         if case=="developer_rationale" and not rationale:
             failures.append(case+": missing exact explanation")
-        if result.stop_reason=="assessment_failed":
-            failures.append(case+": model assessment failed")
+        if result.sufficient:
+            require(bool(result.verifications) and result.verifications[-1].verdict=="supported",
+                    "Sufficient result lacks successful verification")
+            final=result.assessments[-1]
+            cited=[result.context[s.evidence-1] for s in final.support]
+            if case=="developer_rationale":
+                if not any(c.chunk.document_id==private_id and any(
+                    p and p[-1].kind=="EXPLAINS" and p[-1].source_chunk_id==c.chunk.chunk_id
+                    for p in c.paths) for c in cited):
+                    failures.append(case+": rationale not cited")
+                if not all(n in final.draft_answer for n in ("95","30")):
+                    failures.append(case+": expected timing facts absent from draft")
+        if result.stop_reason in ("assessment_failed","verification_failed"):
+            failures.append(case+": "+result.stop_reason)
     if failures:
         print("\nQUALITY CHECK FAILED:", "; ".join(failures),flush=True)
         raise SystemExit(1)
